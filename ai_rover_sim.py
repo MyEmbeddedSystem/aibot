@@ -600,16 +600,32 @@ def build_xml(detached=False):
       <geom name="kcd1_rocker" type="box" pos="-0.024 -0.016 0.0905" euler="0 -14 0"
             size="0.0055 0.0036 0.0022" material="servo_red" mass="0.001"/>
 
-      <!-- FRONT DISPLAY: 2.0" SPI TFT LCD (58 x 38 mm, default Cute Cyan Eyes; press E for AI text) -->
-      <body name="lcd_module" pos="0.045 0 0.068" euler="0 -6 0">
+      <!-- FRONT DISPLAY: 2.0" SPI TFT LCD (58 x 38 mm) + RIGID LEGO TECHNIC 4-POINT STANDOFF MOUNT -->
+      <!-- Upper full-width LEGO Technic cross-beam spanning left <-> right side frames (clears 24T steer gear by 21 mm) -->
+      <geom type="box" pos="0.041 0 0.0835" size="0.0038 {FRAME_Y - 0.004:.4f} 0.0035" material="lego_dark" mass="0.004"/>
+      <!-- Lower left & right LEGO Technic L-brackets pinned to side frames (center open so front fork steers +/-34° freely!) -->
+      <geom type="box" pos="0.041 0.0295 0.0525" size="0.0038 0.0075 0.0035" material="lego_dark" mass="0.0015"/>
+      <geom type="box" pos="0.041 -0.0295 0.0525" size="0.0038 0.0075 0.0035" material="lego_dark" mass="0.0015"/>
+      <!-- Blue Technic pins anchoring upper beam & lower L-brackets into both grey side frames -->
+      <geom type="cylinder" pos="0.041 {FRAME_Y + 0.004:.4f} 0.0835" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
+      <geom type="cylinder" pos="0.041 {-FRAME_Y - 0.004:.4f} 0.0835" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
+      <geom type="cylinder" pos="0.041 {FRAME_Y + 0.004:.4f} 0.0525" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
+      <geom type="cylinder" pos="0.041 {-FRAME_Y - 0.004:.4f} 0.0525" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
+      <!-- 4 Brass M2 hex standoffs bolting the 4 TFT PCB corner holes back to the Technic mount -->
+      <geom type="cylinder" pos="0.0455 0.0255 0.0835" zaxis="1 0 0" size="0.0022 0.0038" material="brass" mass="0.0005"/>
+      <geom type="cylinder" pos="0.0455 -0.0255 0.0835" zaxis="1 0 0" size="0.0022 0.0038" material="brass" mass="0.0005"/>
+      <geom type="cylinder" pos="0.0468 0.0255 0.0525" zaxis="1 0 0" size="0.0022 0.0046" material="brass" mass="0.0005"/>
+      <geom type="cylinder" pos="0.0468 -0.0255 0.0525" zaxis="1 0 0" size="0.0022 0.0046" material="brass" mass="0.0005"/>
+
+      <body name="lcd_module" pos="0.051 0 0.068" euler="0 -4 0">
         <geom type="box" pos="-0.0018 0 0" size="0.0012 0.029 0.019" material="pcb_blue" mass="0.010"/>
         <geom type="box" pos="0.0004 0 0" size="0.0010 0.027 0.0175" material="lego_black" mass="0.006"/>
         <geom name="lcd_face" type="box" pos="0.0016 0 0" size="0.0003 0.0245 0.0155" material="lcd_eyes_mat" mass="0.001"/>
-        <!-- 4 silver corner mounting holes on TFT PCB -->
-        <geom type="cylinder" pos="-0.0005 0.0255 0.0155" zaxis="1 0 0" size="0.0018 0.0006" material="silver" mass="0.0001"/>
-        <geom type="cylinder" pos="-0.0005 -0.0255 0.0155" zaxis="1 0 0" size="0.0018 0.0006" material="silver" mass="0.0001"/>
-        <geom type="cylinder" pos="-0.0005 0.0255 -0.0155" zaxis="1 0 0" size="0.0018 0.0006" material="silver" mass="0.0001"/>
-        <geom type="cylinder" pos="-0.0005 -0.0255 -0.0155" zaxis="1 0 0" size="0.0018 0.0006" material="silver" mass="0.0001"/>
+        <!-- 4 silver M2 screw heads on front of TFT PCB -->
+        <geom type="cylinder" pos="-0.0002 0.0255 0.0155" zaxis="1 0 0" size="0.0018 0.0008" material="silver" mass="0.0001"/>
+        <geom type="cylinder" pos="-0.0002 -0.0255 0.0155" zaxis="1 0 0" size="0.0018 0.0008" material="silver" mass="0.0001"/>
+        <geom type="cylinder" pos="-0.0002 0.0255 -0.0155" zaxis="1 0 0" size="0.0018 0.0008" material="silver" mass="0.0001"/>
+        <geom type="cylinder" pos="-0.0002 -0.0255 -0.0155" zaxis="1 0 0" size="0.0018 0.0008" material="silver" mass="0.0001"/>
       </body>
 
       <!-- Invisible chassis bounding collider -->
