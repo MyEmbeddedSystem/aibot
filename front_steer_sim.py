@@ -1,12 +1,9 @@
-"""Standalone MuJoCo motion bench — synced 1:1 with the compact LEGO Technic drivetrain & mounts.
+"""Naked open-air MuJoCo motion simulation of SG90/MG90S steering + N20 3-gear rear drive.
 
-Shows the exact mechanical core of `ai_rover_sim.py` without the outer side walls/electronics:
-  1. Front steering (2:1): SG90/MG90S servo rigidly clamped to the red transverse LEGO Technic beam
-     + 2 longitudinal tie-beams locking it to the grey upper steering bearing beam (fixed 21 mm mesh)
-     -> Red 12T pinion -> Grey 24T gear + fork + front ribbed wheel (Ø42 x 20 mm).
-  2. Rear drive (1.5:1): N20 micro metal gearmotor rigidly clamped in the black LEGO Technic cradle
-     (top/bottom cross-beams + U-clamp + inner double-shear bearing wall)
-     -> Tan 16T pinion -> Dark-grey 20T idler -> Light-grey 24T gear + tucked rear wheel (Ø76 x 36 mm).
+No shell, no side walls, no brackets blocking the view (pass `--mounts` to show Technic cradles):
+  1. Front steering (2:1): SG90/MG90S servo (red 12T pinion) -> grey 24T steering gear + fork + front wheel.
+  2. Rear drive (1.5:1): N20 metal gearmotor (covered brass gearbox) -> tan 16T -> dark-grey 20T -> grey 24T + rear wheel.
+  Both gear trains are driven exclusively through the 2 real motor shafts via MuJoCo <equality><joint>.
 
 Controls (viewer window):
     A              toggle Auto-demo (default ON: sweeps steering + drives N20) vs Manual
@@ -17,8 +14,9 @@ Controls (viewer window):
     Space          pause,  Backspace: reset
 
 Usage:
-    .venv/bin/mjpython front_steer_sim.py            # interactive motion bench viewer
-    .venv/bin/python front_steer_sim.py --headless   # automated 2:1 steer + 1.5:1 N20 drive test
+    .venv/bin/mjpython front_steer_sim.py            # naked open-air mechanism (default)
+    .venv/bin/mjpython front_steer_sim.py --mounts   # show LEGO Technic motor/servo brackets
+    .venv/bin/python front_steer_sim.py --headless   # automated 2:1 steer + 1.5:1 N20 test
     .venv/bin/python front_steer_sim.py --render     # save close-up preview PNG
 """
 
@@ -35,7 +33,7 @@ import ai_rover_sim as rover
 ASSET_DIR = rover.ASSET_DIR
 MM = 0.001
 
-# Synced 1:1 with ai_rover_sim.py compact coordinates
+# Synced 1:1 with ai_rover_sim.py coordinates
 FRONT_X = rover.FRONT_X          # +0.032 m
 GEAR_DX = -rover.SERVO_DX        #  0.021 m (12T + 24T pitch spacing)
 STEER_RATIO = rover.STEER_RATIO  #  2.0
@@ -82,25 +80,44 @@ def build_angle_dial_texture(path):
     img.save(path)
 
 
-def build_xml():
+def build_xml(show_mounts=False):
     rover.build_assets()
     build_angle_dial_texture(ASSET_DIR / "steer_dial.png")
 
-    lift = 0.014                    # hover 14 mm above test bench so both wheels spin freely
+    lift = 0.014
     crown_z = 0.050 + lift          # 0.064 m
-    wheel_dz = R_FRONT - 0.050      # -0.029 m (front wheel bottom at 0.014 m)
-    rear_z = R_REAR + lift          # 0.052 m (rear wheel bottom at 0.014 m — level!)
+    wheel_dz = R_FRONT - 0.050      # -0.029 m
+    rear_z = R_REAR + lift          # 0.052 m
     fork_y = 0.016
     gear_z = crown_z + 0.011
     servo_x = FRONT_X - GEAR_DX     # +0.011 m
     gy = GEAR_PLANE_Y               # 0.025 m
 
+    mounts_xml = (
+        f"""
+    <!-- Optional Technic brackets & side rails (--mounts) -->
+    <geom type="box" pos="-0.012 {FRAME_Y:.4f} 0.032" size="0.056 0.0025 0.032" material="stand_clear"/>
+    <geom type="box" pos="-0.012 {-FRAME_Y:.4f} 0.032" size="0.056 0.0025 0.032" material="stand_clear"/>
+    <geom type="box" pos="{servo_x - 0.0205:.4f} 0 {crown_z + 0.0005:.4f}" size="0.0036 {FRAME_Y - 0.002:.4f} 0.0024" material="servo_orange"/>
+    <geom type="box" pos="{servo_x + 0.0095:.4f} 0 {crown_z - 0.0015:.4f}" size="0.0032 0.0135 0.0026" material="servo_orange"/>
+    <geom type="box" pos="{FRONT_X:.4f} 0 {crown_z + 0.006:.4f}" size="0.0045 {FRAME_Y - 0.002:.4f} 0.0032" material="lego_grey"/>
+    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} 0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
+    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} -0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
+    <geom type="box" pos="{N20_X:.4f} -0.007 {rear_z + 0.0075:.4f}" size="0.0065 0.028 0.0024" material="lego_black"/>
+    <geom type="box" pos="{N20_X:.4f} -0.007 {rear_z - 0.0075:.4f}" size="0.0065 0.028 0.0024" material="lego_black"/>
+    <geom type="box" pos="{N20_X:.4f} 0.028 {rear_z - 0.0135:.4f}" size="0.0055 0.009 0.0022" material="lego_black"/>
+    <geom type="box" pos="{N20_X:.4f} -0.014 {rear_z:.4f}" size="0.0064 0.0020 0.0078" material="lego_black"/>
+    <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {rear_z - 0.002:.4f}" size="0.0165 0.0018 0.0115" material="lego_black"/>"""
+        if show_mounts
+        else ""
+    )
+
     return f"""
-<mujoco model="drivetrain_and_steer_bench">
+<mujoco model="naked_drivetrain_and_steer">
   <compiler meshdir="{ASSET_DIR}" texturedir="{ASSET_DIR}"/>
   <option timestep="0.002" integrator="implicitfast"/>
   <visual>
-    <headlight ambient=".52 .52 .52" diffuse=".65 .65 .65" specular=".35 .35 .35"/>
+    <headlight ambient=".54 .54 .54" diffuse=".66 .66 .66" specular=".38 .38 .38"/>
     <quality shadowsize="4096"/>
     <global offwidth="1280" offheight="960"/>
   </visual>
@@ -115,8 +132,7 @@ def build_xml():
     <material name="lego_mid" rgba=".32 .34 .38 1" specular=".35" shininess=".4"/>
     <material name="lego_dark" rgba=".22 .23 .25 1" specular=".3"/>
     <material name="lego_black" rgba=".10 .10 .11 1" specular=".35" shininess=".4"/>
-    <material name="lego_blue_pin" rgba=".10 .30 .82 1"/>
-    <material name="sg90_blue" rgba=".14 .36 .90 .76" specular=".85" shininess=".8"/>
+    <material name="sg90_blue" rgba=".14 .36 .90 .78" specular=".85" shininess=".8"/>
     <material name="mg90s_metal" rgba=".16 .22 .36 .88" specular=".9" shininess=".85"/>
     <material name="servo_red" rgba=".84 .16 .14 1" specular=".45" shininess=".5"/>
     <material name="servo_orange" rgba=".92 .30 .12 1" specular=".4"/>
@@ -146,47 +162,23 @@ def build_xml():
 
   <worldbody>
     <light pos="0.45 0.55 0.85" dir="-.4 -.5 -1" directional="true" castshadow="true"/>
-    <light pos="-0.45 -0.35 0.55" dir=".4 .4 -1" directional="true" diffuse=".35 .35 .38"/>
+    <light pos="-0.45 -0.35 0.55" dir=".4 .4 -1" directional="true" diffuse=".38 .38 .40"/>
 
-    <!-- Test bench & protractor dial under front wheel -->
     <geom name="floor" type="plane" size="5 5 .05" material="bench_mat"/>
     <geom type="cylinder" pos="{FRONT_X:.4f} 0 0.0005" size="0.036 0.0005" material="dial_mat"/>
-
-    <!-- Transparent acrylic side rails representing the left & right LEGO Technic frame planes (y = +/- 0.037) -->
-    <geom type="box" pos="-0.012 {FRAME_Y:.4f} 0.032" size="0.056 0.0025 0.032" material="stand_clear"/>
-    <geom type="box" pos="-0.012 {-FRAME_Y:.4f} 0.032" size="0.056 0.0025 0.032" material="stand_clear"/>
+    {mounts_xml}
 
     <!-- ================================================================ -->
-    <!-- 1. FRONT STEERING: SG90/MG90S IN 4-SIDED LEGO TECHNIC POCKET     -->
+    <!-- 1. FRONT STEERING (NAKED): SG90/MG90S (12T) -> GREY 24T + FORK   -->
     <!-- ================================================================ -->
-    <!-- Rear transverse orange Technic beam spanning left <-> right rails, supporting rear SG90 ear (clears 16T gear!) -->
-    <geom type="box" pos="{servo_x - 0.0205:.4f} 0 {crown_z + 0.0005:.4f}" size="0.0036 {FRAME_Y - 0.002:.4f} 0.0024" material="servo_orange"/>
-    <!-- Front ear support ledge bridging the two side pocket beams, supporting front SG90 ear -->
-    <geom type="box" pos="{servo_x + 0.0095:.4f} 0 {crown_z - 0.0015:.4f}" size="0.0032 0.0135 0.0026" material="servo_orange"/>
-    <!-- Twin M2 screws bolting front & rear SG90 ears down onto the orange ledges -->
-    <geom type="cylinder" pos="{servo_x + 0.0090:.4f} 0 {crown_z + 0.0025:.4f}" size="0.0014 0.0028" material="silver"/>
-    <geom type="cylinder" pos="{servo_x - 0.0190:.4f} 0 {crown_z + 0.0030:.4f}" size="0.0014 0.0028" material="silver"/>
-    <!-- Upper grey LEGO Technic steering bearing beam locking steering shaft to both side rails -->
-    <geom type="box" pos="{FRONT_X:.4f} 0 {crown_z + 0.006:.4f}" size="0.0045 {FRAME_Y - 0.002:.4f} 0.0032" material="lego_grey"/>
-    <!-- Left & right side Technic beams hugging SG90 flanks (y = +/- 0.0102) & locking to steering shaft -->
-    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} 0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
-    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} -0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
-    <!-- Vertical corner posts tying pocket side beams up to steering bearing beam -->
-    <geom type="box" pos="{FRONT_X:.4f} 0.0102 {crown_z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark"/>
-    <geom type="box" pos="{FRONT_X:.4f} -0.0102 {crown_z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark"/>
-    <!-- Blue Technic pins anchoring rear servo beam & steering bearing beam to both side rails -->
-    <geom type="cylinder" pos="{servo_x - 0.0205:.4f} {FRAME_Y + 0.002:.4f} {crown_z + 0.0005:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
-    <geom type="cylinder" pos="{servo_x - 0.0205:.4f} {-FRAME_Y - 0.002:.4f} {crown_z + 0.0005:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
-    <geom type="cylinder" pos="{FRONT_X:.4f} {FRAME_Y + 0.002:.4f} {crown_z + 0.006:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
-    <geom type="cylinder" pos="{FRONT_X:.4f} {-FRAME_Y - 0.002:.4f} {crown_z + 0.006:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
-
-    <!-- SG90/MG90S servo body + flange ears + 3-wire cable -->
     <geom name="servo_body" type="box" pos="{servo_x - 0.005:.4f} 0 {crown_z - 0.005:.4f}"
           size="0.0110 0.0061 0.0105" material="sg90_blue"/>
     <geom name="servo_boss" type="cylinder" pos="{servo_x:.4f} 0 {crown_z + 0.006:.4f}"
           size="0.0056 0.0035" material="sg90_blue"/>
     <geom type="box" pos="{servo_x - 0.005:.4f} 0 {crown_z + 0.001:.4f}" size="0.0160 0.0060 0.0012" material="sg90_blue"/>
     <geom type="box" pos="{servo_x - 0.005:.4f} 0.0063 {crown_z - 0.007:.4f}" size="0.0082 0.0003 0.0062" material="lego_black"/>
+    <geom type="box" pos="{servo_x - 0.005:.4f} -0.0063 {crown_z - 0.007:.4f}" size="0.0082 0.0003 0.0062" material="lego_black"/>
+    <!-- 3-wire SG90 cable -->
     <geom type="capsule" fromto="{servo_x - 0.008:.4f} 0.001 {crown_z - 0.015:.4f} {servo_x - 0.014:.4f} 0.010 0.022" size="0.0010" material="wire_orange"/>
     <geom type="capsule" fromto="{servo_x - 0.008:.4f} 0.000 {crown_z - 0.015:.4f} {servo_x - 0.014:.4f} 0.008 0.022" size="0.0010" material="wire_red"/>
     <geom type="capsule" fromto="{servo_x - 0.008:.4f} -0.001 {crown_z - 0.015:.4f} {servo_x - 0.014:.4f} 0.006 0.022" size="0.0010" material="wire_brown"/>
@@ -222,29 +214,21 @@ def build_xml():
     </body>
 
     <!-- ================================================================ -->
-    <!-- 2. REAR DRIVE: N20 + RIGID LEGO TECHNIC CRADLE -> 16T:20T:24T    -->
+    <!-- 2. REAR DRIVE (NAKED): N20 MOTOR -> 16T -> 20T -> 24T + WHEEL    -->
     <!-- ================================================================ -->
-    <!-- Upper & lower black LEGO Technic cross-beams clamping N20 (stop at y=+0.021 -> 100% CLEAR of gear channel!) -->
-    <geom type="box" pos="{N20_X:.4f} -0.007 {rear_z + 0.0075:.4f}" size="0.0065 0.028 0.0024" material="lego_black"/>
-    <geom type="box" pos="{N20_X:.4f} -0.007 {rear_z - 0.0075:.4f}" size="0.0065 0.028 0.0024" material="lego_black"/>
-    <!-- Bottom tie-beam under the 16T gear (at z = rear_z - 0.0135 -> 3.3 mm CLEAR below 16T teeth!) anchoring to left rail -->
-    <geom type="box" pos="{N20_X:.4f} 0.028 {rear_z - 0.0135:.4f}" size="0.0055 0.009 0.0022" material="lego_black"/>
-    <!-- N20 U-clamp rear wall + inner double-shear bearing wall (at y=+0.0205, clear of 16T/20T gears at y=+0.025) -->
-    <geom type="box" pos="{N20_X:.4f} -0.014 {rear_z:.4f}" size="0.0064 0.0020 0.0078" material="lego_black"/>
-    <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {rear_z - 0.002:.4f}" size="0.0165 0.0018 0.0115" material="lego_black"/>
-    <!-- Blue Technic pins locking N20 cradle to both side rails (below gear channel on left!) -->
-    <geom type="cylinder" pos="{N20_X:.4f} {FRAME_Y + 0.002:.4f} {rear_z - 0.0135:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
-    <geom type="cylinder" pos="{N20_X:.4f} {-FRAME_Y - 0.002:.4f} {rear_z + 0.0075:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
-    <!-- Idler axle & rear wheel axle anchored into side rails -->
-    <geom type="cylinder" pos="{IDLER_X:.4f} 0.029 {rear_z:.4f}" zaxis="0 1 0" size="0.0025 0.010" material="silver"/>
-    <geom type="cylinder" pos="{REAR_X:.4f} 0 {rear_z:.4f}" zaxis="0 1 0" size="0.0034 0.040" material="silver"/>
+    <!-- Floating silver axles only — 360° unobstructed view of every gear & motor part -->
+    <geom type="cylinder" pos="{IDLER_X:.4f} {gy:.4f} {rear_z:.4f}" zaxis="0 1 0" size="0.0024 0.007" material="silver"/>
+    <geom type="cylinder" pos="{REAR_X:.4f} 0.006 {rear_z:.4f}" zaxis="0 1 0" size="0.0032 0.026" material="silver"/>
 
-    <!-- N20 micro metal gearmotor inside its black Technic clamp -->
+    <!-- Bare N20 micro metal gearmotor (black rear cap + silver body + brass covered gearbox + D-shaft) -->
     <geom type="box" pos="{N20_X:.4f} -0.010 {rear_z:.4f}" size="0.0056 0.0020 0.0048" material="lego_black"/>
     <geom type="box" pos="{N20_X:.4f} -0.001 {rear_z:.4f}" size="0.0060 0.0075 0.0050" material="silver"/>
     <geom type="box" pos="{N20_X:.4f} 0.011 {rear_z:.4f}" size="0.0060 0.0052 0.0050" material="brass"/>
     <geom type="box" pos="{N20_X:.4f} 0.017 {rear_z:.4f}" size="0.0062 0.0010 0.0052" material="silver"/>
-    <geom type="cylinder" pos="{N20_X:.4f} 0.023 {rear_z:.4f}" zaxis="0 1 0" size="0.0020 0.006" material="silver"/>
+    <geom type="cylinder" pos="{N20_X:.4f} 0.022 {rear_z:.4f}" zaxis="0 1 0" size="0.0020 0.006" material="silver"/>
+    <!-- N20 red/black power wires -->
+    <geom type="capsule" fromto="{N20_X:.4f} -0.012 {rear_z + 0.002:.4f} {N20_X + 0.004:.4f} -0.022 {rear_z - 0.012:.4f}" size="0.0010" material="wire_red"/>
+    <geom type="capsule" fromto="{N20_X:.4f} -0.012 {rear_z - 0.002:.4f} {N20_X + 0.001:.4f} -0.022 {rear_z - 0.014:.4f}" size="0.0010" material="lego_black"/>
 
     <!-- Gear 1 (Actuated): Tan 16T pinion on N20 shaft -->
     <body name="n20_pinion" pos="{N20_X:.4f} {gy:.4f} {rear_z:.4f}">
@@ -260,7 +244,7 @@ def build_xml():
       <geom type="cylinder" pos="0.0070 0.0024 0" zaxis="0 1 0" size="0.0014 0.0005" material="yellow_pin" mass="0.0001"/>
     </body>
 
-    <!-- Gear 3 + Compact Tucked Rear Knobby Wheel (Ø76 x 36 mm) -->
+    <!-- Gear 3 + Single Big Knobby Rear Wheel -->
     <body name="rear_wheel" pos="{REAR_X:.4f} 0 {rear_z:.4f}">
       <joint name="rear_wheel" type="hinge" axis="0 1 0" damping="0.0008" armature="0.0004"/>
       <geom type="mesh" mesh="knobby_tire" material="tire" mass="0.080"/>
@@ -345,15 +329,15 @@ class BenchController:
         d.ctrl[self.act_front_w] = d.qvel[self.v_rear] * (R_REAR / R_FRONT)
 
 
-def load():
-    model = mujoco.MjModel.from_xml_string(build_xml())
+def load(show_mounts=False):
+    model = mujoco.MjModel.from_xml_string(build_xml(show_mounts=show_mounts))
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
     return model, data
 
 
-def run_headless():
-    model, data = load()
+def run_headless(show_mounts=False):
+    model, data = load(show_mounts=show_mounts)
     ctrl = BenchController(model)
     ctrl.auto_demo = False
     tests = [
@@ -387,8 +371,8 @@ def run_headless():
     print(f"OK: 2:1 steer mesh (slip={math.degrees(max_steer_slip):.2f}°) & 1.5:1 N20 train (slip={math.degrees(max_drive_slip):.2f}°)")
 
 
-def render_preview():
-    model, data = load()
+def render_preview(show_mounts=False):
+    model, data = load(show_mounts=show_mounts)
     ctrl = BenchController(model)
     ctrl.auto_demo = False
     ctrl.target_fork = math.radians(24)
@@ -401,9 +385,9 @@ def render_preview():
     cam = mujoco.MjvCamera()
     cam.type = mujoco.mjtCamera.mjCAMERA_FREE
     cam.lookat[:] = [-0.014, 0.005, 0.052]
-    cam.distance = 0.245
-    cam.azimuth = -128
-    cam.elevation = -22
+    cam.distance = 0.235
+    cam.azimuth = -126
+    cam.elevation = -20
     renderer.update_scene(data, camera=cam)
     out = ASSET_DIR / "preview_front_steer.png"
     Image.fromarray(renderer.render()).save(out)
@@ -414,10 +398,10 @@ def render_preview():
 KEY_UP, KEY_DOWN, KEY_LEFT, KEY_RIGHT = 265, 264, 263, 262
 
 
-def run_viewer():
+def run_viewer(show_mounts=False):
     import mujoco.viewer
 
-    model, data = load()
+    model, data = load(show_mounts=show_mounts)
     ctrl = BenchController(model)
 
     def on_key(key):
@@ -453,9 +437,9 @@ def run_viewer():
     with mujoco.viewer.launch_passive(model, data, key_callback=on_key) as viewer:
         viewer.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
         viewer.cam.lookat[:] = [-0.014, 0.005, 0.052]
-        viewer.cam.distance = 0.245
-        viewer.cam.elevation = -22
-        viewer.cam.azimuth = -128
+        viewer.cam.distance = 0.235
+        viewer.cam.elevation = -20
+        viewer.cam.azimuth = -126
         dt = model.opt.timestep
         while viewer.is_running():
             start = time.time()
@@ -469,13 +453,14 @@ def run_viewer():
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(description="Standalone SG90 + N20 motion bench (synced 1:1 with ai_rover_sim.py)")
+    p = argparse.ArgumentParser(description="Naked open-air SG90 + N20 drivetrain & steering simulation")
+    p.add_argument("--mounts", action="store_true", help="Show LEGO Technic mounting brackets & side rails")
     p.add_argument("--headless", action="store_true", help="Verify all gear constraints headless")
     p.add_argument("--render", action="store_true", help="Render preview PNG")
     args = p.parse_args()
     if args.render:
-        render_preview()
+        render_preview(show_mounts=args.mounts)
     elif args.headless:
-        run_headless()
+        run_headless(show_mounts=args.mounts)
     else:
-        run_viewer()
+        run_viewer(show_mounts=args.mounts)
