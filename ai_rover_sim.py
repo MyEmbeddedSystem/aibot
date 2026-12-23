@@ -320,32 +320,32 @@ def build_sg90_servo_xml(x, y, z, include_joint=True):
     """Blue translucent SG90/MG90S servo rigidly clamped to a LEGO Technic cross-cradle."""
     gear_body = (
         f"""
-      <body name="servo_pinion" pos="{x:.4f} {y:.4f} {z + 0.011:.4f}">
+      <body name="servo_pinion" pos="{x:.4f} {y:.4f} {z + 0.0118:.4f}">
         <joint name="servo_shaft" type="hinge" axis="0 0 1" range="-68 68" damping="0.001" armature="0.0002"/>
         <geom type="mesh" mesh="gear_servo_red" euler="0 0 15" material="servo_red" mass="0.002"/>
         <geom type="cylinder" pos="0.0045 0 0.0038" size="0.0012 0.0005" material="rim_grey" mass="0.0001"/>
       </body>"""
         if include_joint
-        else f'<geom type="mesh" mesh="gear_servo_red" pos="{x:.4f} {y:.4f} {z + 0.011:.4f}" euler="0 0 15" material="servo_red" mass="0.002"/>'
+        else f'<geom type="mesh" mesh="gear_servo_red" pos="{x:.4f} {y:.4f} {z + 0.0118:.4f}" euler="0 0 15" material="servo_red" mass="0.002"/>'
     )
-    # 4-sided LEGO Technic rectangular pocket cradling SG90 (zero body overlap, bolts both ears!)
+    # Flat stationary LEGO Technic H-frame (at z + 0.0065: cleanly ABOVE rotating fork & BELOW 24T gear!)
     cradle = (
         f"""
-      <!-- Rear transverse LEGO Technic beam spanning left <-> right frames, supporting rear SG90 ear (clears 16T gear!) -->
-      <geom type="box" pos="{x - 0.0205:.4f} 0 {z + 0.0005:.4f}" size="0.0036 {FRAME_Y - 0.004:.4f} 0.0024" material="servo_orange" mass="0.004"/>
-      <!-- Front ear support ledge bridging the two side pocket beams, supporting front SG90 ear -->
-      <geom type="box" pos="{x + 0.0095:.4f} 0 {z - 0.0015:.4f}" size="0.0032 0.0135 0.0026" material="servo_orange" mass="0.002"/>
-      <!-- Twin M2 screws bolting front & rear SG90 ears down onto the orange ledges -->
-      <geom type="cylinder" pos="{x + 0.0090:.4f} 0 {z + 0.0025:.4f}" size="0.0014 0.0028" material="silver" mass="0.0002"/>
-      <geom type="cylinder" pos="{x - 0.0190:.4f} 0 {z + 0.0030:.4f}" size="0.0014 0.0028" material="silver" mass="0.0002"/>
-      <!-- Upper grey LEGO Technic steering bearing beam spanning left <-> right frames -->
-      <geom type="box" pos="{FRONT_X:.4f} 0 {z + 0.006:.4f}" size="0.0045 {FRAME_Y - 0.004:.4f} 0.0032" material="lego_grey" mass="0.004"/>
-      <!-- Left & right side Technic pocket beams hugging SG90 flanks (y = +/- 0.0102) & locking to steering shaft -->
-      <geom type="box" pos="{(FRONT_X + x - 0.0205) / 2:.4f} 0.0102 {z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark" mass="0.003"/>
-      <geom type="box" pos="{(FRONT_X + x - 0.0205) / 2:.4f} -0.0102 {z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark" mass="0.003"/>
-      <!-- Vertical corner posts tying pocket side beams up to the steering bearing beam -->
-      <geom type="box" pos="{FRONT_X:.4f} 0.0102 {z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark" mass="0.001"/>
-      <geom type="box" pos="{FRONT_X:.4f} -0.0102 {z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark" mass="0.001"/>"""
+      <!-- Front light-grey bearing beam spanning left <-> right frames (vertical steering shaft spins in its center hole!) -->
+      <geom type="box" pos="{FRONT_X:.4f} 0 {z + 0.0065:.4f}" size="0.0040 {FRAME_Y - 0.004:.4f} 0.0020" material="lego_grey" mass="0.004"/>
+      <geom type="cylinder" pos="{FRONT_X:.4f} 0 {z + 0.0065:.4f}" size="0.0048 0.0022" material="lego_grey" mass="0.0005"/>
+      <!-- Left & right dark-grey side beams bolting directly onto back of the light-grey bearing beam (clears fork!) -->
+      <geom type="box" pos="{(FRONT_X + x - 0.0205) / 2:.4f} 0.0102 {z + 0.0065:.4f}" size="0.0265 0.0032 0.0020" material="lego_dark" mass="0.002"/>
+      <geom type="box" pos="{(FRONT_X + x - 0.0205) / 2:.4f} -0.0102 {z + 0.0065:.4f}" size="0.0265 0.0032 0.0020" material="lego_dark" mass="0.002"/>
+      <geom type="cylinder" pos="{FRONT_X:.4f} 0.0102 {z + 0.0065:.4f}" size="0.0018 0.0024" material="lego_blue_pin" mass="0.0001"/>
+      <geom type="cylinder" pos="{FRONT_X:.4f} -0.0102 {z + 0.0065:.4f}" size="0.0018 0.0024" material="lego_blue_pin" mass="0.0001"/>
+      <!-- Rear orange transverse beam spanning left <-> right frames & front orange ear ledge -->
+      <geom type="box" pos="{x - 0.0205:.4f} 0 {z + 0.0025:.4f}" size="0.0036 {FRAME_Y - 0.004:.4f} 0.0024" material="servo_orange" mass="0.004"/>
+      <geom type="box" pos="{x + 0.0095:.4f} 0 {z + 0.0050:.4f}" size="0.0028 0.0132 0.0018" material="servo_orange" mass="0.0015"/>
+      <geom type="cylinder" pos="{x + 0.0090:.4f} 0 {z + 0.0055:.4f}" size="0.0014 0.0028" material="silver" mass="0.0002"/>
+      <geom type="cylinder" pos="{x - 0.0190:.4f} 0 {z + 0.0045:.4f}" size="0.0014 0.0028" material="silver" mass="0.0002"/>
+      <geom type="cylinder" pos="{x - 0.0205:.4f} 0.0102 {z + 0.0045:.4f}" size="0.0018 0.0042" material="lego_blue_pin" mass="0.0001"/>
+      <geom type="cylinder" pos="{x - 0.0205:.4f} -0.0102 {z + 0.0045:.4f}" size="0.0018 0.0042" material="lego_blue_pin" mass="0.0001"/>"""
         if include_joint
         else f'<geom type="box" pos="{x - 0.019:.4f} {y:.4f} {z + 0.001:.4f}" size="0.0045 0.004 0.004" material="servo_orange" mass="0.002"/>'
     )
@@ -366,12 +366,12 @@ def build_front_wheel_assembly_xml(detached=False):
     fork_y = 0.016
 
     fork_geoms = f"""
-        <geom type="mesh" mesh="gear_steer" pos="0 0 0.011" material="lego_grey" mass="0.004"/>
-        <geom type="cylinder" pos="0 0 0.006" size="0.0028 0.008" material="lego_grey" mass="0.001"/>
-        <geom type="box" pos="0 0 0" size="0.0045 {fork_y + 0.004:.4f} 0.0045" material="lego_grey" mass="0.004"/>
+        <geom type="mesh" mesh="gear_steer" pos="0 0 0.0118" material="lego_grey" mass="0.004"/>
+        <geom type="cylinder" pos="0 0 0.006" size="0.0026 0.0085" material="silver" mass="0.001"/>
+        <geom type="box" pos="0 0 -0.0008" size="0.0042 {fork_y + 0.0038:.4f} 0.0040" material="lego_grey" mass="0.004"/>
         <geom type="cylinder" pos="0 0 -0.008" size="0.0028 0.005" material="kapton_yellow" mass="0.001"/>
-        <geom type="box" pos="0 {fork_y:.4f} -0.003" size="0.0052 0.0052 0.0065" material="lego_black" mass="0.003"/>
-        <geom type="box" pos="0 {-fork_y:.4f} -0.003" size="0.0052 0.0052 0.0065" material="lego_black" mass="0.003"/>
+        <geom type="box" pos="0 {fork_y:.4f} -0.0035" size="0.0050 0.0050 0.0062" material="lego_black" mass="0.003"/>
+        <geom type="box" pos="0 {-fork_y:.4f} -0.0035" size="0.0050 0.0050 0.0062" material="lego_black" mass="0.003"/>
         <geom type="cylinder" pos="0 {fork_y:.4f} -0.014" size="0.0025 0.0085" material="lego_grey" mass="0.002"/>
         <geom type="cylinder" pos="0 {-fork_y:.4f} -0.014" size="0.0025 0.0085" material="lego_grey" mass="0.002"/>
         <geom type="box" pos="0 {fork_y:.4f} {wheel_dz:.4f}" size="0.0056 0.0052 0.0062" material="lego_black" mass="0.003"/>

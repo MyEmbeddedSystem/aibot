@@ -89,28 +89,33 @@ def build_xml(show_mounts=False):
     wheel_dz = R_FRONT - 0.050      # -0.029 m
     rear_z = R_REAR + lift          # 0.052 m
     fork_y = 0.016
-    gear_z = crown_z + 0.011
+    gear_z = crown_z + 0.0118       # gears sit cleanly ABOVE stationary H-frame (z = crown_z + 0.0065)
     servo_x = FRONT_X - GEAR_DX     # +0.011 m
     gy = GEAR_PLANE_Y               # 0.025 m
 
     mounts_xml = (
         f"""
-    <!-- LEGO Technic beams holding all gear axles at fixed pitch spacing (--mounts, no side walls blocking view) -->
-    <!-- 1. Front 2:1 steering Technic pocket: locks SG90 (12T) <-> front steering shaft (24T) at 21 mm -->
-    <geom type="box" pos="{servo_x - 0.0205:.4f} 0 {crown_z + 0.0005:.4f}" size="0.0036 0.018 0.0024" material="servo_orange"/>
-    <geom type="box" pos="{servo_x + 0.0095:.4f} 0 {crown_z - 0.0015:.4f}" size="0.0032 0.0135 0.0026" material="servo_orange"/>
-    <geom type="cylinder" pos="{servo_x + 0.0090:.4f} 0 {crown_z + 0.0025:.4f}" size="0.0014 0.0028" material="silver"/>
-    <geom type="cylinder" pos="{servo_x - 0.0190:.4f} 0 {crown_z + 0.0030:.4f}" size="0.0014 0.0028" material="silver"/>
-    <geom type="box" pos="{FRONT_X:.4f} 0 {crown_z + 0.006:.4f}" size="0.0045 0.018 0.0032" material="lego_grey"/>
-    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} 0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
-    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} -0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
-    <geom type="box" pos="{FRONT_X:.4f} 0.0102 {crown_z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark"/>
-    <geom type="box" pos="{FRONT_X:.4f} -0.0102 {crown_z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark"/>
+    <!-- 1. FLAT STATIONARY LEGO TECHNIC H-FRAME (at z = crown_z + 0.0065: cleanly ABOVE rotating fork & BELOW 24T gear!) -->
+    <!-- Front light-grey bearing beam: vertical steering shaft spins inside its center hole -->
+    <geom type="box" pos="{FRONT_X:.4f} 0 {crown_z + 0.0065:.4f}" size="0.0040 0.016 0.0020" material="lego_grey"/>
+    <geom type="cylinder" pos="{FRONT_X:.4f} 0 {crown_z + 0.0065:.4f}" size="0.0048 0.0022" material="lego_grey"/>
+    <!-- Left & right dark-grey side beams: bolt directly onto the back of the light-grey bearing beam at y = +/- 10.2 mm -->
+    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} 0.0102 {crown_z + 0.0065:.4f}" size="0.0265 0.0032 0.0020" material="lego_dark"/>
+    <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} -0.0102 {crown_z + 0.0065:.4f}" size="0.0265 0.0032 0.0020" material="lego_dark"/>
+    <!-- 2 vertical connector pins visibly joining the 2 dark-grey side beams into the light-grey bearing beam -->
+    <geom type="cylinder" pos="{FRONT_X:.4f} 0.0102 {crown_z + 0.0065:.4f}" size="0.0018 0.0024" material="lego_blue_pin"/>
+    <geom type="cylinder" pos="{FRONT_X:.4f} -0.0102 {crown_z + 0.0065:.4f}" size="0.0018 0.0024" material="lego_blue_pin"/>
+    <!-- Rear orange transverse beam & front orange ear ledge bolting both SG90 ears to the H-frame -->
+    <geom type="box" pos="{servo_x - 0.0205:.4f} 0 {crown_z + 0.0025:.4f}" size="0.0036 0.018 0.0024" material="servo_orange"/>
+    <geom type="box" pos="{servo_x + 0.0095:.4f} 0 {crown_z + 0.0050:.4f}" size="0.0028 0.0132 0.0018" material="servo_orange"/>
+    <!-- Twin M2 screws bolting SG90 ears to the orange ledges + 2 vertical tie-pins at rear -->
+    <geom type="cylinder" pos="{servo_x + 0.0090:.4f} 0 {crown_z + 0.0055:.4f}" size="0.0014 0.0028" material="silver"/>
+    <geom type="cylinder" pos="{servo_x - 0.0190:.4f} 0 {crown_z + 0.0045:.4f}" size="0.0014 0.0028" material="silver"/>
+    <geom type="cylinder" pos="{servo_x - 0.0205:.4f} 0.0102 {crown_z + 0.0045:.4f}" size="0.0018 0.0042" material="lego_blue_pin"/>
+    <geom type="cylinder" pos="{servo_x - 0.0205:.4f} -0.0102 {crown_z + 0.0045:.4f}" size="0.0018 0.0042" material="lego_blue_pin"/>
 
     <!-- 2. Rear 1.5:1 gear-train Technic beam: links N20 (16T) <-> Idler (20T) <-> Rear Wheel (24T) -->
-    <!-- Perforated 7-stud black LEGO Technic liftarm right outside the 3 gears (y = +0.0315) holding all 3 axles! -->
     <geom type="mesh" mesh="beam_7" pos="{(N20_X + REAR_X) / 2:.4f} 0.0320 {rear_z:.4f}" material="lego_black"/>
-    <!-- Inner double-shear bearing plate behind the 16T/20T gears (y = +0.020) + N20 top/bottom clamp -->
     <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {rear_z:.4f}" size="0.0165 0.0018 0.0080" material="lego_dark"/>
     <geom type="box" pos="{N20_X:.4f} 0.003 {rear_z + 0.0075:.4f}" size="0.0065 0.018 0.0024" material="lego_black"/>
     <geom type="box" pos="{N20_X:.4f} 0.003 {rear_z - 0.0075:.4f}" size="0.0065 0.018 0.0024" material="lego_black"/>
@@ -139,6 +144,7 @@ def build_xml(show_mounts=False):
     <material name="lego_mid" rgba=".32 .34 .38 1" specular=".35" shininess=".4"/>
     <material name="lego_dark" rgba=".22 .23 .25 1" specular=".3"/>
     <material name="lego_black" rgba=".10 .10 .11 1" specular=".35" shininess=".4"/>
+    <material name="lego_blue_pin" rgba=".10 .30 .82 1"/>
     <material name="sg90_blue" rgba=".14 .36 .90 .78" specular=".85" shininess=".8"/>
     <material name="mg90s_metal" rgba=".16 .22 .36 .88" specular=".9" shininess=".85"/>
     <material name="servo_red" rgba=".84 .16 .14 1" specular=".45" shininess=".5"/>
@@ -198,15 +204,16 @@ def build_xml(show_mounts=False):
       <geom type="cylinder" pos="0.0045 0 0.0038" size="0.0012 0.0005" material="rim_grey" mass="0.0001"/>
     </body>
 
-    <!-- Driven front steering fork + grey 24T gear + front ribbed wheel -->
+    <!-- Driven front steering fork + grey 24T gear + front ribbed wheel (fork crown sits cleanly BELOW H-frame!) -->
     <body name="front_fork" pos="{FRONT_X:.4f} 0 {crown_z:.4f}">
       <joint name="steer_fork" type="hinge" axis="0 0 1" range="-34 34" damping="0.002" armature="0.0004"/>
-      <geom type="mesh" mesh="gear_steer" pos="0 0 0.011" material="lego_grey" mass="0.005"/>
-      <geom type="cylinder" pos="0 0 0.006" size="0.0028 0.008" material="lego_grey" mass="0.001"/>
-      <geom type="box" pos="0 0 0" size="0.0045 {fork_y + 0.004:.4f} 0.0045" material="lego_grey" mass="0.005"/>
+      <geom type="mesh" mesh="gear_steer" pos="0 0 0.0118" material="lego_grey" mass="0.005"/>
+      <!-- Vertical steering shaft passing cleanly through the center hole of the stationary light-grey bearing beam -->
+      <geom type="cylinder" pos="0 0 0.006" size="0.0026 0.0085" material="silver" mass="0.001"/>
+      <geom type="box" pos="0 0 -0.0008" size="0.0042 {fork_y + 0.0038:.4f} 0.0040" material="lego_grey" mass="0.005"/>
       <geom type="cylinder" pos="0 0 -0.008" size="0.0028 0.005" material="yellow_pin" mass="0.001"/>
-      <geom type="box" pos="0 {fork_y:.4f} -0.003" size="0.0052 0.0052 0.0065" material="lego_black" mass="0.003"/>
-      <geom type="box" pos="0 {-fork_y:.4f} -0.003" size="0.0052 0.0052 0.0065" material="lego_black" mass="0.003"/>
+      <geom type="box" pos="0 {fork_y:.4f} -0.0035" size="0.0050 0.0050 0.0062" material="lego_black" mass="0.003"/>
+      <geom type="box" pos="0 {-fork_y:.4f} -0.0035" size="0.0050 0.0050 0.0062" material="lego_black" mass="0.003"/>
       <geom type="cylinder" pos="0 {fork_y:.4f} -0.014" size="0.0025 0.0085" material="lego_grey" mass="0.002"/>
       <geom type="cylinder" pos="0 {-fork_y:.4f} -0.014" size="0.0025 0.0085" material="lego_grey" mass="0.002"/>
       <geom type="box" pos="0 {fork_y:.4f} {wheel_dz:.4f}" size="0.0056 0.0052 0.0062" material="lego_black" mass="0.003"/>
