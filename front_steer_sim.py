@@ -95,19 +95,26 @@ def build_xml(show_mounts=False):
 
     mounts_xml = (
         f"""
-    <!-- Optional Technic brackets & side rails (--mounts) -->
-    <geom type="box" pos="-0.012 {FRAME_Y:.4f} 0.032" size="0.056 0.0025 0.032" material="stand_clear"/>
-    <geom type="box" pos="-0.012 {-FRAME_Y:.4f} 0.032" size="0.056 0.0025 0.032" material="stand_clear"/>
-    <geom type="box" pos="{servo_x - 0.0205:.4f} 0 {crown_z + 0.0005:.4f}" size="0.0036 {FRAME_Y - 0.002:.4f} 0.0024" material="servo_orange"/>
+    <!-- LEGO Technic beams holding all gear axles at fixed pitch spacing (--mounts, no side walls blocking view) -->
+    <!-- 1. Front 2:1 steering Technic pocket: locks SG90 (12T) <-> front steering shaft (24T) at 21 mm -->
+    <geom type="box" pos="{servo_x - 0.0205:.4f} 0 {crown_z + 0.0005:.4f}" size="0.0036 0.018 0.0024" material="servo_orange"/>
     <geom type="box" pos="{servo_x + 0.0095:.4f} 0 {crown_z - 0.0015:.4f}" size="0.0032 0.0135 0.0026" material="servo_orange"/>
-    <geom type="box" pos="{FRONT_X:.4f} 0 {crown_z + 0.006:.4f}" size="0.0045 {FRAME_Y - 0.002:.4f} 0.0032" material="lego_grey"/>
+    <geom type="cylinder" pos="{servo_x + 0.0090:.4f} 0 {crown_z + 0.0025:.4f}" size="0.0014 0.0028" material="silver"/>
+    <geom type="cylinder" pos="{servo_x - 0.0190:.4f} 0 {crown_z + 0.0030:.4f}" size="0.0014 0.0028" material="silver"/>
+    <geom type="box" pos="{FRONT_X:.4f} 0 {crown_z + 0.006:.4f}" size="0.0045 0.018 0.0032" material="lego_grey"/>
     <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} 0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
     <geom type="box" pos="{(FRONT_X + servo_x - 0.0205) / 2:.4f} -0.0102 {crown_z - 0.0010:.4f}" size="0.0265 0.0035 0.0030" material="lego_dark"/>
-    <geom type="box" pos="{N20_X:.4f} -0.007 {rear_z + 0.0075:.4f}" size="0.0065 0.028 0.0024" material="lego_black"/>
-    <geom type="box" pos="{N20_X:.4f} -0.007 {rear_z - 0.0075:.4f}" size="0.0065 0.028 0.0024" material="lego_black"/>
-    <geom type="box" pos="{N20_X:.4f} 0.028 {rear_z - 0.0135:.4f}" size="0.0055 0.009 0.0022" material="lego_black"/>
-    <geom type="box" pos="{N20_X:.4f} -0.014 {rear_z:.4f}" size="0.0064 0.0020 0.0078" material="lego_black"/>
-    <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {rear_z - 0.002:.4f}" size="0.0165 0.0018 0.0115" material="lego_black"/>"""
+    <geom type="box" pos="{FRONT_X:.4f} 0.0102 {crown_z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark"/>
+    <geom type="box" pos="{FRONT_X:.4f} -0.0102 {crown_z + 0.0024:.4f}" size="0.0040 0.0035 0.0036" material="lego_dark"/>
+
+    <!-- 2. Rear 1.5:1 gear-train Technic beam: links N20 (16T) <-> Idler (20T) <-> Rear Wheel (24T) -->
+    <!-- Perforated 7-stud black LEGO Technic liftarm right outside the 3 gears (y = +0.0315) holding all 3 axles! -->
+    <geom type="mesh" mesh="beam_7" pos="{(N20_X + REAR_X) / 2:.4f} 0.0320 {rear_z:.4f}" material="lego_black"/>
+    <!-- Inner double-shear bearing plate behind the 16T/20T gears (y = +0.020) + N20 top/bottom clamp -->
+    <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {rear_z:.4f}" size="0.0165 0.0018 0.0080" material="lego_dark"/>
+    <geom type="box" pos="{N20_X:.4f} 0.003 {rear_z + 0.0075:.4f}" size="0.0065 0.018 0.0024" material="lego_black"/>
+    <geom type="box" pos="{N20_X:.4f} 0.003 {rear_z - 0.0075:.4f}" size="0.0065 0.018 0.0024" material="lego_black"/>
+    <geom type="box" pos="{N20_X:.4f} -0.014 {rear_z:.4f}" size="0.0064 0.0020 0.0078" material="lego_black"/>"""
         if show_mounts
         else ""
     )
@@ -147,6 +154,7 @@ def build_xml(show_mounts=False):
     <material name="wire_brown" rgba=".36 .18 .09 1"/>
     <material name="stand_clear" rgba=".75 .82 .90 .20" specular=".9" shininess=".9"/>
 
+    <mesh name="beam_7" file="beam_7.obj" scale="{MM} {MM} {MM}"/>
     <mesh name="gear_steer" file="gear_steer.obj" scale="{MM} {MM} {MM}"/>
     <mesh name="gear_servo_red" file="gear_servo_red.obj" scale="{MM} {MM} {MM}"/>
     <mesh name="gear_16t" file="gear_16t.obj" scale="{MM} {MM} {MM}"/>
@@ -216,16 +224,16 @@ def build_xml(show_mounts=False):
     <!-- ================================================================ -->
     <!-- 2. REAR DRIVE (NAKED): N20 MOTOR -> 16T -> 20T -> 24T + WHEEL    -->
     <!-- ================================================================ -->
-    <!-- Floating silver axles only — 360° unobstructed view of every gear & motor part -->
-    <geom type="cylinder" pos="{IDLER_X:.4f} {gy:.4f} {rear_z:.4f}" zaxis="0 1 0" size="0.0024 0.007" material="silver"/>
-    <geom type="cylinder" pos="{REAR_X:.4f} 0.006 {rear_z:.4f}" zaxis="0 1 0" size="0.0032 0.026" material="silver"/>
+    <!-- Silver axles spanning cleanly through all 3 meshing gears (and through the 7-stud Technic beam in --mounts) -->
+    <geom type="cylinder" pos="{IDLER_X:.4f} 0.028 {rear_z:.4f}" zaxis="0 1 0" size="0.0024 0.009" material="silver"/>
+    <geom type="cylinder" pos="{REAR_X:.4f} 0.009 {rear_z:.4f}" zaxis="0 1 0" size="0.0032 0.028" material="silver"/>
 
     <!-- Bare N20 micro metal gearmotor (black rear cap + silver body + brass covered gearbox + D-shaft) -->
     <geom type="box" pos="{N20_X:.4f} -0.010 {rear_z:.4f}" size="0.0056 0.0020 0.0048" material="lego_black"/>
     <geom type="box" pos="{N20_X:.4f} -0.001 {rear_z:.4f}" size="0.0060 0.0075 0.0050" material="silver"/>
     <geom type="box" pos="{N20_X:.4f} 0.011 {rear_z:.4f}" size="0.0060 0.0052 0.0050" material="brass"/>
     <geom type="box" pos="{N20_X:.4f} 0.017 {rear_z:.4f}" size="0.0062 0.0010 0.0052" material="silver"/>
-    <geom type="cylinder" pos="{N20_X:.4f} 0.022 {rear_z:.4f}" zaxis="0 1 0" size="0.0020 0.006" material="silver"/>
+    <geom type="cylinder" pos="{N20_X:.4f} 0.027 {rear_z:.4f}" zaxis="0 1 0" size="0.0020 0.010" material="silver"/>
     <!-- N20 red/black power wires -->
     <geom type="capsule" fromto="{N20_X:.4f} -0.012 {rear_z + 0.002:.4f} {N20_X + 0.004:.4f} -0.022 {rear_z - 0.012:.4f}" size="0.0010" material="wire_red"/>
     <geom type="capsule" fromto="{N20_X:.4f} -0.012 {rear_z - 0.002:.4f} {N20_X + 0.001:.4f} -0.022 {rear_z - 0.014:.4f}" size="0.0010" material="lego_black"/>
