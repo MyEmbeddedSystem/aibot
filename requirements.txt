@@ -1,0 +1,6 @@
+mujoco==4.0.1
+numpy==2.5.4
+shapely==2.2.0
+trimesh==5.2.1
+mapbox_earcut==2.1.0
+pillow==13.0.0
