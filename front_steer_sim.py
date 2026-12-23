@@ -114,8 +114,27 @@ def build_xml(show_mounts=False):
     <geom type="cylinder" pos="{servo_x - 0.0205:.4f} 0.0102 {crown_z + 0.0045:.4f}" size="0.0018 0.0042" material="lego_blue_pin"/>
     <geom type="cylinder" pos="{servo_x - 0.0205:.4f} -0.0102 {crown_z + 0.0045:.4f}" size="0.0018 0.0042" material="lego_blue_pin"/>
 
-    <!-- 2. Rear 1.5:1 gear-train Technic beam: links N20 (16T) <-> Idler (20T) <-> Rear Wheel (24T) -->
+    <!-- 2. Rear 1.5:1 gear-train Technic beam + link struts up to chassis frame rails -->
     <geom type="mesh" mesh="beam_7" pos="{(N20_X + REAR_X) / 2:.4f} 0.0320 {rear_z:.4f}" material="lego_black"/>
+    <!-- Front vertical link (at N20_X) & mid tie (at IDLER_X) connecting 7-stud gear beam UP to grey chassis frame lower rail -->
+    <geom type="box" pos="{N20_X:.4f} {FRAME_Y:.4f} {rear_z + 0.0055:.4f}" size="0.0040 0.0036 0.0090" material="lego_black"/>
+    <geom type="box" pos="{IDLER_X:.4f} {FRAME_Y:.4f} {rear_z + 0.0055:.4f}" size="0.0040 0.0036 0.0090" material="lego_black"/>
+    <!-- Rear angled 7-stud strut connecting rear axle UP to rear-top corner of chassis frame (both left & right sides!) -->
+    <geom type="mesh" mesh="beam_7" pos="-0.0535 {FRAME_Y:.4f} {rear_z + 0.0255:.4f}" euler="0 -76 0" material="lego_black"/>
+    <geom type="mesh" mesh="beam_7" pos="-0.0535 {-FRAME_Y:.4f} {rear_z + 0.0255:.4f}" euler="0 -76 0" material="lego_black"/>
+    <!-- Symmetric right-side 5-stud swingarm & upright link -->
+    <geom type="mesh" mesh="beam_5" pos="-0.044 {-FRAME_Y + 0.005:.4f} {rear_z:.4f}" material="lego_black"/>
+    <geom type="box" pos="-0.028 {-FRAME_Y:.4f} {rear_z + 0.0055:.4f}" size="0.0040 0.0036 0.0090" material="lego_black"/>
+    <!-- Ghosted reference upper/lower chassis rail bars showing exact anchor points on outer grey frame -->
+    <geom type="box" pos="-0.005 {FRAME_Y:.4f} {rear_z + 0.010:.4f}" size="0.047 0.0035 0.0035" material="stand_clear"/>
+    <geom type="box" pos="-0.005 {FRAME_Y:.4f} {rear_z + 0.051:.4f}" size="0.047 0.0035 0.0035" material="stand_clear"/>
+    <geom type="box" pos="-0.005 {-FRAME_Y:.4f} {rear_z + 0.010:.4f}" size="0.047 0.0035 0.0035" material="stand_clear"/>
+    <geom type="box" pos="-0.005 {-FRAME_Y:.4f} {rear_z + 0.051:.4f}" size="0.047 0.0035 0.0035" material="stand_clear"/>
+    <!-- Blue Technic pins locking links into the chassis frame -->
+    <geom type="cylinder" pos="{N20_X:.4f} {FRAME_Y + 0.004:.4f} {rear_z + 0.010:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
+    <geom type="cylinder" pos="{IDLER_X:.4f} {FRAME_Y + 0.004:.4f} {rear_z + 0.010:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
+    <geom type="cylinder" pos="-0.047 {FRAME_Y + 0.004:.4f} {rear_z + 0.051:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin"/>
+    <!-- Inner double-shear bearing plate + N20 clamp -->
     <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {rear_z:.4f}" size="0.0165 0.0018 0.0080" material="lego_dark"/>
     <geom type="box" pos="{N20_X:.4f} 0.003 {rear_z + 0.0075:.4f}" size="0.0065 0.018 0.0024" material="lego_black"/>
     <geom type="box" pos="{N20_X:.4f} 0.003 {rear_z - 0.0075:.4f}" size="0.0065 0.018 0.0024" material="lego_black"/>
@@ -161,6 +180,7 @@ def build_xml(show_mounts=False):
     <material name="stand_clear" rgba=".75 .82 .90 .20" specular=".9" shininess=".9"/>
 
     <mesh name="beam_7" file="beam_7.obj" scale="{MM} {MM} {MM}"/>
+    <mesh name="beam_5" file="beam_5.obj" scale="{MM} {MM} {MM}"/>
     <mesh name="gear_steer" file="gear_steer.obj" scale="{MM} {MM} {MM}"/>
     <mesh name="gear_servo_red" file="gear_servo_red.obj" scale="{MM} {MM} {MM}"/>
     <mesh name="gear_16t" file="gear_16t.obj" scale="{MM} {MM} {MM}"/>
@@ -231,9 +251,9 @@ def build_xml(show_mounts=False):
     <!-- ================================================================ -->
     <!-- 2. REAR DRIVE (NAKED): N20 MOTOR -> 16T -> 20T -> 24T + WHEEL    -->
     <!-- ================================================================ -->
-    <!-- Silver axles spanning cleanly through all 3 meshing gears (and through the 7-stud Technic beam in --mounts) -->
-    <geom type="cylinder" pos="{IDLER_X:.4f} 0.028 {rear_z:.4f}" zaxis="0 1 0" size="0.0024 0.009" material="silver"/>
-    <geom type="cylinder" pos="{REAR_X:.4f} 0.009 {rear_z:.4f}" zaxis="0 1 0" size="0.0032 0.028" material="silver"/>
+    <!-- Silver axles spanning cleanly through all 3 meshing gears & rear wheel struts -->
+    <geom type="cylinder" pos="{IDLER_X:.4f} 0.029 {rear_z:.4f}" zaxis="0 1 0" size="0.0024 0.010" material="silver"/>
+    <geom type="cylinder" pos="{REAR_X:.4f} 0 {rear_z:.4f}" zaxis="0 1 0" size="0.0032 0.042" material="silver"/>
 
     <!-- Bare N20 micro metal gearmotor (black rear cap + silver body + brass covered gearbox + D-shaft) -->
     <geom type="box" pos="{N20_X:.4f} -0.010 {rear_z:.4f}" size="0.0056 0.0020 0.0048" material="lego_black"/>

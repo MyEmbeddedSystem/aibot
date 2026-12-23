@@ -422,11 +422,21 @@ def build_xml(detached=False):
       <!-- Sleek black LEGO Technic top roll-bar liftarms (11-stud rails + angled front & rear struts) -->
       <geom type="mesh" mesh="beam_11" pos="-0.010 {FRAME_Y:.4f} 0.098" material="lego_black" mass="0.007"/>
       <geom type="mesh" mesh="beam_11" pos="-0.010 {-FRAME_Y:.4f} 0.098" material="lego_black" mass="0.007"/>
-      <!-- Rear black LEGO Technic wheel-arch liftarms wrapping tightly around the tucked rear wheel -->
-      <geom type="mesh" mesh="beam_7" pos="-0.056 {FRAME_Y:.4f} 0.068" euler="0 74 0" material="lego_black" mass="0.005"/>
-      <geom type="mesh" mesh="beam_7" pos="-0.056 {-FRAME_Y:.4f} 0.068" euler="0 74 0" material="lego_black" mass="0.005"/>
-      <geom type="mesh" mesh="beam_5" pos="-0.052 {FRAME_Y:.4f} {R_REAR:.4f}" material="lego_black" mass="0.004"/>
-      <geom type="mesh" mesh="beam_5" pos="-0.052 {-FRAME_Y:.4f} {R_REAR:.4f}" material="lego_black" mass="0.004"/>
+      <!-- Rear black LEGO Technic wheel-arch struts: bolt from rear axle (-0.060, 0.038) UP to rear-top frame corner (-0.047, 0.089)! -->
+      <geom type="mesh" mesh="beam_7" pos="-0.0535 {FRAME_Y:.4f} 0.0635" euler="0 -76 0" material="lego_black" mass="0.005"/>
+      <geom type="mesh" mesh="beam_7" pos="-0.0535 {-FRAME_Y:.4f} 0.0635" euler="0 -76 0" material="lego_black" mass="0.005"/>
+      <!-- Left horizontal 7-stud black LEGO Technic gear-train beam holding all 3 rear axles (16T-20T-24T) at y = +0.032 -->
+      <geom type="mesh" mesh="beam_7" pos="{(N20_X + REAR_X) / 2:.4f} 0.0320 {R_REAR:.4f}" material="lego_black" mass="0.005"/>
+      <!-- Front vertical link & mid vertical tie connecting the 7-stud gear beam UP into the lower rail of the grey chassis frame -->
+      <geom type="box" pos="{N20_X:.4f} {FRAME_Y:.4f} {R_REAR + 0.0055:.4f}" size="0.0040 0.0036 0.0090" material="lego_black" mass="0.002"/>
+      <geom type="box" pos="{IDLER_X:.4f} {FRAME_Y:.4f} {R_REAR + 0.0055:.4f}" size="0.0040 0.0036 0.0090" material="lego_black" mass="0.002"/>
+      <!-- Symmetric right-side horizontal 5-stud swingarm beam holding right end of rear axle & linking up to right grey frame -->
+      <geom type="mesh" mesh="beam_5" pos="-0.044 {-FRAME_Y + 0.005:.4f} {R_REAR:.4f}" material="lego_black" mass="0.004"/>
+      <geom type="box" pos="-0.028 {-FRAME_Y:.4f} {R_REAR + 0.0055:.4f}" size="0.0040 0.0036 0.0090" material="lego_black" mass="0.002"/>
+      <!-- Blue Technic pins locking front/mid links & rear struts into both grey side frames -->
+      <geom type="cylinder" pos="{N20_X:.4f} {FRAME_Y + 0.004:.4f} 0.048" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
+      <geom type="cylinder" pos="{IDLER_X:.4f} {FRAME_Y + 0.004:.4f} 0.048" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
+      <geom type="cylinder" pos="-0.028 {-FRAME_Y - 0.004:.4f} 0.048" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
 
       <!-- Color-coded LEGO Technic connector pins (blue & red accents) -->
       <geom type="cylinder" pos="0.037 {FRAME_Y + 0.004:.4f} 0.048" zaxis="0 1 0" size="0.0024 0.0025" material="lego_blue_pin" mass="0.0003"/>
@@ -446,24 +456,22 @@ def build_xml(detached=False):
 
     # Tucked rear drivetrain: N20 (clear of tire) -> internal 16T -> 20T -> 24T -> compact Ø76x36 mm wheel
     rear_drivetrain_xml = f"""
-      <!-- Rear axle & idler axle spanning cleanly inside the LEGO Technic side frames -->
-      <geom type="cylinder" pos="{IDLER_X:.4f} 0.031 {R_REAR:.4f}" zaxis="0 1 0" size="0.0025 0.010" material="silver" mass="0.002"/>
-      <geom type="cylinder" pos="{REAR_X:.4f} 0 {R_REAR:.4f}" zaxis="0 1 0" size="0.0034 0.041" material="silver" mass="0.008"/>
+      <!-- Rear axle & idler axle spanning cleanly through the 7-stud gear beam & into the rear wheel-arch struts -->
+      <geom type="cylinder" pos="{IDLER_X:.4f} 0.029 {R_REAR:.4f}" zaxis="0 1 0" size="0.0025 0.011" material="silver" mass="0.002"/>
+      <geom type="cylinder" pos="{REAR_X:.4f} 0 {R_REAR:.4f}" zaxis="0 1 0" size="0.0034 0.042" material="silver" mass="0.008"/>
 
       <!-- N20 MICRO METAL GEARMOTOR + RIGID LEGO TECHNIC MOTOR CRADLE (100% clear of gear channel!) -->
       <geom type="box" pos="{N20_X:.4f} -0.007 {R_REAR + 0.0075:.4f}" size="0.0065 0.027 0.0024" material="lego_black" mass="0.003"/>
       <geom type="box" pos="{N20_X:.4f} -0.007 {R_REAR - 0.0075:.4f}" size="0.0065 0.027 0.0024" material="lego_black" mass="0.003"/>
-      <geom type="box" pos="{N20_X:.4f} 0.027 {R_REAR - 0.0135:.4f}" size="0.0055 0.008 0.0022" material="lego_black" mass="0.001"/>
       <geom type="box" pos="{N20_X:.4f} -0.014 {R_REAR:.4f}" size="0.0064 0.0020 0.0078" material="lego_black" mass="0.001"/>
-      <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {R_REAR - 0.002:.4f}" size="0.0165 0.0018 0.0115" material="lego_black" mass="0.003"/>
-      <geom type="cylinder" pos="{N20_X:.4f} {FRAME_Y + 0.004:.4f} {R_REAR - 0.0135:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
+      <geom type="box" pos="{(N20_X + IDLER_X) / 2:.4f} 0.0200 {R_REAR:.4f}" size="0.0165 0.0018 0.0080" material="lego_black" mass="0.003"/>
       <geom type="cylinder" pos="{N20_X:.4f} {-FRAME_Y - 0.004:.4f} {R_REAR + 0.0075:.4f}" zaxis="0 1 0" size="0.0022 0.0022" material="lego_blue_pin" mass="0.0002"/>
 
       <geom type="box" pos="{N20_X:.4f} -0.010 {R_REAR:.4f}" size="0.0056 0.0020 0.0048" material="lego_black" mass="0.001"/>
       <geom type="box" pos="{N20_X:.4f} -0.001 {R_REAR:.4f}" size="0.0060 0.0075 0.0050" material="silver" mass="0.007"/>
       <geom type="box" pos="{N20_X:.4f} 0.011 {R_REAR:.4f}" size="0.0060 0.0052 0.0050" material="brass" mass="0.005"/>
       <geom type="box" pos="{N20_X:.4f} 0.017 {R_REAR:.4f}" size="0.0062 0.0010 0.0052" material="silver" mass="0.001"/>
-      <geom type="cylinder" pos="{N20_X:.4f} 0.023 {R_REAR:.4f}" zaxis="0 1 0" size="0.0020 0.006" material="silver" mass="0.001"/>
+      <geom type="cylinder" pos="{N20_X:.4f} 0.028 {R_REAR:.4f}" zaxis="0 1 0" size="0.0020 0.011" material="silver" mass="0.001"/>
 
       <!-- Internal Gear 1 (Actuated): Tan 16T pinion on N20 shaft (tucked at y = {gy:.3f}) -->
       <body name="n20_pinion" pos="{N20_X:.4f} {gy:.4f} {R_REAR:.4f}">
