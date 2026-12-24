@@ -85,7 +85,7 @@ export function exportToMuJoCoXML(items, meshMap) {
       }
     } else if (item.partId === 'caster_ball') {
       chassisGeoms.push(
-        `      <geom name="part_${item.id}_caster_ball" type="sphere" pos="${(item.pos[0] / 1000).toFixed(4)} ${(-item.pos[2] / 1000).toFixed(4)} ${((item.pos[1] - 2.2) / 1000).toFixed(4)}" size="0.0068" rgba="0.86 0.89 0.92 1" mass="0.012" friction="0.02 0.001 0.0001"/>`
+        `      <geom name="part_${item.id}_caster_ball" type="sphere" pos="${(item.pos[0] / 1000).toFixed(4)} ${(-item.pos[2] / 1000).toFixed(4)} ${((item.pos[1] - 0.2) / 1000).toFixed(4)}" size="0.0068" rgba="0.86 0.89 0.92 1" mass="0.012" friction="0.02 0.001 0.0001"/>`
       );
     } else if (def.category === 'gears' && item.partId !== 'gear_rack_7') {
       const radius = Math.max(sy, sz);

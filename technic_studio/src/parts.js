@@ -393,6 +393,30 @@ function buildPin(lengthStuds, colorHex, mode = 'normal') {
   const mat = plasticMat(colorHex, 0.34);
   const darkInner = plasticMat('#14171d', 0.9);
 
+  if (mode === 'stop3l') {
+    // Real LEGO 32054 (Pin 3L with Stop Bush):
+    // 2L inserted pin section centered at local y ∈ [-7.8, +7.8] (drop-in through 2 beams)
+    // 1L protruding stop-bush pull handle at local y ∈ [-15.8, -8.0] (sticks 8 mm outside for easy gripping)
+    const pin2L = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.35, 15.6, 20), mat);
+    pin2L.position.y = 0;
+    pin2L.castShadow = true;
+    const stopFlange = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 3.5, 1.2, 20), mat);
+    stopFlange.position.y = -8.2;
+    stopFlange.castShadow = true;
+    const stopHead = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 3.0, 7.6, 20), mat);
+    stopHead.position.y = -11.8;
+    stopHead.castShadow = true;
+    const pullRim = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, 1.4, 20), mat);
+    pullRim.position.y = -15.1;
+    pullRim.castShadow = true;
+    const topBore = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.6, 14), darkInner);
+    topBore.position.y = 7.7;
+    const botBore = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 0.6, 14), darkInner);
+    botBore.position.y = -15.7;
+    group.add(pin2L, stopFlange, stopHead, pullRim, topBore, botBore);
+    return group;
+  }
+
   // Center collar flange
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(2.95, 2.95, 1.0, 20), mat);
   collar.castShadow = true;
@@ -415,23 +439,6 @@ function buildPin(lengthStuds, colorHex, mode = 'normal') {
     r1.position.y = r2.position.y = topLen / 2;
     r1.castShadow = r2.castShadow = true;
     group.add(r1, r2);
-  } else if (mode === 'stop3l') {
-    // Real LEGO 32054: 2L pin inserted + 1L protruding stop-bush handle (8 mm)
-    const pin2L = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.35, 15.6, 20), mat);
-    pin2L.position.y = 7.8;
-    pin2L.castShadow = true;
-    const stopHead = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, 7.6, 20), mat);
-    stopHead.position.y = -3.8;
-    stopHead.castShadow = true;
-    const rim = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 3.8, 1.4, 20), mat);
-    rim.position.y = -7.0;
-    const topBore = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.45, 0.6, 14), darkInner);
-    topBore.position.y = 15.5;
-    group.add(pin2L, stopHead, rim, topBore);
-    group.position.y = -4;
-    const w = new THREE.Group();
-    w.add(group);
-    return w;
   } else {
     const topCyl = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.35, topLen, 20), mat);
     topCyl.position.y = topLen / 2;
@@ -827,6 +834,95 @@ function buildWheel(outerDia, width, rimColor, style = 'ribbed') {
   return group;
 }
 
+function buildWheelTT65(rimColor = '#eef1f5') {
+  // Exact 1:1 mm Ø65 × 15 mm thin rubber-tire TT wheel (7 circular rim holes + ribs + D-hub)
+  const group = new THREE.Group();
+  const r = 32.5;
+  const width = 15;
+  const rimR = 26.5;
+
+  const tireMat = rubberMat('#2b303a');
+  const lugMat = rubberMat('#20242d');
+  // Hollow-looking rubber tire ring (extruded annulus so rim holes are visible right through!)
+  const tireShape = new THREE.Shape();
+  tireShape.absarc(0, 0, r - 1.1, 0, Math.PI * 2, false);
+  const tireHole = new THREE.Path();
+  tireHole.absarc(0, 0, rimR - 0.8, 0, Math.PI * 2, true);
+  tireShape.holes.push(tireHole);
+  const tireGeo = new THREE.ExtrudeGeometry(tireShape, { depth: width, bevelEnabled: false, curveSegments: 36 });
+  tireGeo.translate(0, 0, -width / 2);
+  tireGeo.rotateY(Math.PI / 2);
+  const tire = new THREE.Mesh(tireGeo, tireMat);
+  tire.castShadow = true;
+  tire.receiveShadow = true;
+  group.add(tire);
+
+  const treadGeo = new THREE.BoxGeometry(width * 0.92, 1.2, 2.2);
+  for (let i = 0; i < 36; i++) {
+    const ang = (i / 36) * Math.PI * 2;
+    const lug = new THREE.Mesh(treadGeo, lugMat);
+    lug.position.set(0, Math.cos(ang) * (r - 0.6), Math.sin(ang) * (r - 0.6));
+    lug.rotation.x = ang;
+    group.add(lug);
+  }
+
+  const rMat = plasticMat(rimColor, 0.28, 0.08);
+  // Outer white dish wall
+  const dishShape = new THREE.Shape();
+  dishShape.absarc(0, 0, rimR, 0, Math.PI * 2, false);
+  const dishHole = new THREE.Path();
+  dishHole.absarc(0, 0, rimR - 2.6, 0, Math.PI * 2, true);
+  dishShape.holes.push(dishHole);
+  const dishGeo = new THREE.ExtrudeGeometry(dishShape, { depth: width - 1.4, bevelEnabled: false, curveSegments: 32 });
+  dishGeo.translate(0, 0, -(width - 1.4) / 2);
+  dishGeo.rotateY(Math.PI / 2);
+  const dish = new THREE.Mesh(dishGeo, rMat);
+  dish.castShadow = true;
+  group.add(dish);
+
+  // Recessed center web with 7 real circular lightening holes + center TT shaft hole
+  const webShape = new THREE.Shape();
+  webShape.absarc(0, 0, rimR - 2.2, 0, Math.PI * 2, false);
+  const centerHole = new THREE.Path();
+  centerHole.absarc(0, 0, 2.8, 0, Math.PI * 2, true);
+  webShape.holes.push(centerHole);
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2;
+    const h = new THREE.Path();
+    h.absarc(Math.cos(a) * 14.5, Math.sin(a) * 14.5, 4.4, 0, Math.PI * 2, true);
+    webShape.holes.push(h);
+  }
+  const webGeo = new THREE.ExtrudeGeometry(webShape, { depth: 2.6, bevelEnabled: false, curveSegments: 20 });
+  webGeo.translate(0, 0, -1.3);
+  webGeo.rotateY(Math.PI / 2);
+  const web = new THREE.Mesh(webGeo, rMat);
+  web.castShadow = true;
+  group.add(web);
+
+  // 7 radial reinforcement ribs + raised TT center boss
+  const ribGeo = new THREE.BoxGeometry(5.0, rimR - 10, 1.2);
+  for (let k = 0; k < 7; k++) {
+    const a = ((k + 0.5) / 7) * Math.PI * 2;
+    const rib = new THREE.Mesh(ribGeo, rMat);
+    rib.position.set(0, Math.cos(a) * 15.2, Math.sin(a) * 15.2);
+    rib.rotation.x = a;
+    group.add(rib);
+  }
+
+  const hubShape = new THREE.Shape();
+  hubShape.absarc(0, 0, 5.4, 0, Math.PI * 2, false);
+  const dHole = new THREE.Path();
+  dHole.absarc(0, 0, 2.7, 0, Math.PI * 2, true);
+  hubShape.holes.push(dHole);
+  const hubGeo = new THREE.ExtrudeGeometry(hubShape, { depth: 11.5, bevelEnabled: false, curveSegments: 16 });
+  hubGeo.translate(0, 0, -5.75);
+  hubGeo.rotateY(Math.PI / 2);
+  const hub = new THREE.Mesh(hubGeo, rMat);
+  group.add(hub);
+
+  return group;
+}
+
 function buildBallCaster() {
   const group = new THREE.Group();
   const housing = new THREE.Mesh(
@@ -915,24 +1011,48 @@ function buildN20Motor() {
 }
 
 function buildTTMotor() {
+  // Exact 1:1 mm standard yellow dual-shaft TT geared motor (DG01D / 1:48):
+  // Overall length 70.0 mm (front ear +29.0 to rear white endcap -41.0),
+  // Gearbox 37.0 x 22.5 x 18.8 mm, Dual D-shaft 37.0 mm tip-to-tip (Ø5.4 mm) at local x=+13.0
   const group = new THREE.Group();
   const yellow = plasticMat('#f2bf1d', 0.38);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(37, 22, 19), yellow);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(37, 22.5, 18.8), yellow);
   body.position.x = 6;
   body.castShadow = true;
 
-  const motor = new THREE.Mesh(new THREE.BoxGeometry(25, 20, 15), metalMat('#c4cad2', 0.32, 0.8));
-  motor.position.x = -23;
-  motor.castShadow = true;
+  // Front mounting tab / nose ear (+24.5 .. +29.0, total 16 mm in front of shaft center)
+  const frontEar = new THREE.Mesh(new THREE.BoxGeometry(4.5, 10, 18.8), yellow);
+  frontEar.position.x = 26.75;
+  frontEar.castShadow = true;
 
-  const strap = new THREE.Mesh(new THREE.BoxGeometry(8, 22.4, 19.4), yellow);
+  // Yellow retaining strap around rear DC 130 canister
+  const strap = new THREE.Mesh(new THREE.BoxGeometry(8, 22.5, 19.2), yellow);
   strap.position.x = -16;
 
-  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 36, 14), plasticMat('#f5f7fa', 0.4));
+  // Rear DC 130 steel motor canister (-37.5 .. -12.5, 25 mm long)
+  const motor = new THREE.Mesh(new THREE.BoxGeometry(25, 20, 15.2), metalMat('#c4cad2', 0.32, 0.8));
+  motor.position.x = -25;
+  motor.castShadow = true;
+
+  // Rear white nylon brush endcap (-41.0 .. -37.5, total body length = 70.0 mm)
+  const endcap = new THREE.Mesh(new THREE.BoxGeometry(3.5, 19.6, 14.8), plasticMat('#eef1f5', 0.45));
+  endcap.position.x = -39.25;
+  endcap.castShadow = true;
+
+  // Copper solder terminals at rear
+  const copper = metalMat('#d48a46', 0.3, 0.85);
+  const tabGeo = new THREE.BoxGeometry(1.5, 2.2, 0.8);
+  const tab1 = new THREE.Mesh(tabGeo, copper);
+  tab1.position.set(-41.5, 4.5, 0);
+  const tab2 = new THREE.Mesh(tabGeo, copper);
+  tab2.position.set(-41.5, -4.5, 0);
+
+  // Dual white output shaft: 37.0 mm tip-to-tip (protrudes ~9.1 mm each side), Ø5.4 mm
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(2.7, 2.7, 37, 14), plasticMat('#f5f7fa', 0.4));
   shaft.rotation.x = Math.PI / 2;
   shaft.position.set(13, 0, 0);
 
-  group.add(body, motor, strap, shaft);
+  group.add(body, frontEar, strap, motor, endcap, tab1, tab2, shaft);
   return group;
 }
 
@@ -1337,6 +1457,8 @@ export const PART_CATALOG = [
   { id: 'worm_gear', name: 'Trục vít Worm', category: 'gears', sizeLabel: '2L • 16 mm', defaultColor: '#4f5661', colorable: true, spinAxis: 'x', spinSpeed: 4.0, icon: 'axle', build: (c) => buildWormGear(c) },
 
   // --- WHEELS ---
+  { id: 'wheel_tt_65', name: 'Bánh TT mỏng Ø65', category: 'wheels', sizeLabel: 'Ø65 × 15 mm (7 lỗ)', defaultColor: '#eef1f5', colorable: true, spinAxis: 'x', spinSpeed: 1.0, icon: 'wheel', build: (c) => buildWheelTT65(c) },
+  { id: 'wheel_thin_36', name: 'Bánh nhỏ dẹp Ø38', category: 'wheels', sizeLabel: 'Ø38 × 8 mm (cỡ 36T)', defaultColor: '#eef1f5', colorable: true, spinAxis: 'x', spinSpeed: 1.0, icon: 'wheel', build: (c) => buildWheel(38, 8, c, 'side') },
   { id: 'wheel_small', name: 'Bánh nhỏ gân', category: 'wheels', sizeLabel: 'Ø42 × 20 mm', defaultColor: '#eef1f5', colorable: true, spinAxis: 'x', spinSpeed: 1.0, icon: 'wheel', build: (c) => buildWheel(42, 20, c, 'small') },
   { id: 'wheel_side', name: 'Bánh 2 bên mảnh', category: 'wheels', sizeLabel: 'Ø76 × 18 mm', defaultColor: '#eef1f5', colorable: true, spinAxis: 'x', spinSpeed: 1.0, icon: 'wheel', build: (c) => buildWheel(76, 18, c, 'side') },
   { id: 'wheel_big', name: 'Bánh gai lớn', category: 'wheels', sizeLabel: 'Ø88 × 36 mm', defaultColor: '#eef1f5', colorable: true, spinAxis: 'x', spinSpeed: 1.0, icon: 'wheel', build: (c) => buildWheel(88, 36, c, 'big') },
@@ -1345,7 +1467,7 @@ export const PART_CATALOG = [
   // --- DIY ELECTRONICS ---
   { id: 'motor_dc130', name: 'Động cơ DC 130', category: 'electronics', sizeLabel: '25×20×15 mm (TT)', defaultColor: '#c2c8d0', colorable: false, icon: 'motor', build: () => buildDC130Motor() },
   { id: 'motor_n20', name: 'Động cơ N20', category: 'electronics', sizeLabel: '26×12×10 mm', defaultColor: '#d8ae42', colorable: false, icon: 'motor', build: () => buildN20Motor() },
-  { id: 'motor_tt', name: 'Giảm tốc vàng TT', category: 'electronics', sizeLabel: '65×22×19 mm', defaultColor: '#f2bf1d', colorable: false, icon: 'motor', build: () => buildTTMotor() },
+  { id: 'motor_tt', name: 'Giảm tốc vàng TT', category: 'electronics', sizeLabel: '70×22.5×19 mm (trục 37)', defaultColor: '#f2bf1d', colorable: false, icon: 'motor', build: () => buildTTMotor() },
   { id: 'servo_sg90', name: 'Servo SG90', category: 'electronics', sizeLabel: '23×12×29 mm', defaultColor: '#1b7be0', colorable: false, icon: 'motor', build: () => buildSG90Servo() },
   { id: 'driver_tb6612', name: 'Driver TB6612FNG', category: 'electronics', sizeLabel: '20×20×4 mm (2 DC)', defaultColor: '#b91c1c', colorable: false, icon: 'chip', build: () => buildTB6612() },
   { id: 'driver_l298n', name: 'Driver L298N', category: 'electronics', sizeLabel: '43×43×26 mm', defaultColor: '#b91c1c', colorable: false, icon: 'chip', build: () => buildL298N() },

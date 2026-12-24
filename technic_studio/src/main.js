@@ -36,6 +36,7 @@ const state = {
   stepMode: false,
   currentStep: 1,
   stepIsolate: false,
+  stepSolidPrev: false,
   stepsMeta: [],
   items: [], // { id, partId, pos: [x,y,z], rot: [rx,ry,rz], color, hidden?, step? }
   undoStack: [],
@@ -379,7 +380,7 @@ function applyVisualStateToItem(item) {
       grp.visible = s === state.currentStep;
     } else {
       grp.visible = s <= state.currentStep;
-      if (s < state.currentStep) fadeOpacity = 0.34;
+      if (s < state.currentStep && !state.stepSolidPrev) fadeOpacity = 0.34;
     }
   } else {
     grp.visible = true;
@@ -1066,6 +1067,7 @@ const stepCounterEl = document.getElementById('step-counter');
 const stepPillsEl = document.getElementById('step-pills');
 const stepTitleEl = document.getElementById('step-title');
 const stepTipEl = document.getElementById('step-tip');
+const stepSolidBtn = document.getElementById('step-solid');
 const stepIsolateBtn = document.getElementById('step-isolate');
 
 function renderStepBar() {
@@ -1086,6 +1088,8 @@ function renderStepBar() {
   stepCounterEl.textContent = `Bước ${state.currentStep} / ${total}`;
   stepTitleEl.textContent = `${cur.step}. ${cur.title}`;
   stepTipEl.textContent = cur.tip;
+  stepSolidBtn.classList.toggle('active', !state.stepIsolate && state.stepSolidPrev);
+  stepSolidBtn.textContent = !state.stepIsolate && state.stepSolidPrev ? '◉ Đang hiện rõ' : '◉ Hiện rõ cụm cũ';
   stepIsolateBtn.classList.toggle('active', state.stepIsolate);
   stepIsolateBtn.textContent = state.stepIsolate ? '◎ Đang tách cụm' : '◎ Chỉ cụm này';
 
@@ -1139,6 +1143,22 @@ stepBtnToolbar.addEventListener('click', () => toggleStepMode());
 document.getElementById('step-prev').addEventListener('click', () => setBuildStep(state.currentStep - 1));
 document.getElementById('step-next').addEventListener('click', () => setBuildStep(state.currentStep + 1));
 document.getElementById('step-close').addEventListener('click', () => toggleStepMode(false));
+stepSolidBtn.addEventListener('click', () => {
+  if (state.stepIsolate) {
+    state.stepIsolate = false;
+    state.stepSolidPrev = true;
+  } else {
+    state.stepSolidPrev = !state.stepSolidPrev;
+  }
+  refreshXrayAll();
+  renderStepBar();
+  updateDimensions();
+  setStatus(
+    state.stepSolidPrev
+      ? `Đang hiện rõ 100% Bước 1 → ${state.currentStep} (không làm mờ cụm cũ)`
+      : `Đang hiện tích lũy Bước 1 → ${state.currentStep} (bước cũ làm mờ để dễ căn lỗ)`
+  );
+});
 stepIsolateBtn.addEventListener('click', () => {
   state.stepIsolate = !state.stepIsolate;
   refreshXrayAll();
@@ -1147,7 +1167,9 @@ stepIsolateBtn.addEventListener('click', () => {
   setStatus(
     state.stepIsolate
       ? `Đang tách riêng cụm Bước ${state.currentStep} để soi 360°`
-      : `Đang hiện tích lũy Bước 1 → ${state.currentStep} (bước cũ làm mờ để dễ căn lỗ)`
+      : state.stepSolidPrev
+        ? `Đang hiện rõ 100% Bước 1 → ${state.currentStep}`
+        : `Đang hiện tích lũy Bước 1 → ${state.currentStep} (bước cũ làm mờ để dễ căn lỗ)`
   );
 });
 
