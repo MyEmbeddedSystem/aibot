@@ -76,3 +76,20 @@ python -m venv .venv
 | `P` | Bật / tắt công tắc nguồn KCD1 | — |
 | `M` | Đổi thông số servo **SG90** ↔ **MG90S** | Đổi thông số servo **SG90** ↔ **MG90S** |
 | `Space` / `Backspace` | Tạm dừng / Reset | Tạm dừng / Reset |
+
+## Technic Studio 3D (`technic_studio/`)
+
+Ứng dụng web 3D (Three.js + Vite) cho phép tự ráp mô hình LEGO Technic & linh kiện DIY tỷ lệ thật `1:1 mm` (lưới `8 mm = 1 stud`), hỗ trợ 71 linh kiện, kéo thả trục XYZ, xoay 90°, đối xứng `M`, X-Ray, quay thử bánh răng, đo tỷ lệ **Galaxy S26 Ultra 1:1** và xuất **MuJoCo `.xml`**.
+
+```bash
+cd technic_studio
+npm install
+npm run dev
+# Mở http://127.0.0.1:5175/
+```
+
+Các file mô hình JSON đi kèm trong `technic_studio/`:
+- `ai_robot_complete.json` — Bản hoàn chỉnh xe AI 2 bánh siêu gọn (`120 × 110 × 111 mm`, 2× DC 130 song song + sàn cam dán keo nến + full linh kiện).
+- `compact_2w_chassis.json` — Khung gầm 2 bánh siêu gọn (`120 × 104 × 76 mm`).
+- `dual_wheel_chassis.json` — Khung gầm 2 bánh đồng trục đối xứng (`160 × 104 × 76 mm`).
+- `wheel_pod_framed.json` — Cụm khung kẹp 1 bên bánh xe.

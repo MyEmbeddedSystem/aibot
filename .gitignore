@@ -3,3 +3,5 @@ __pycache__/
 ai_rover_assets/
 MUJOCO_LOG.TXT
 .DS_Store
+node_modules/
+dist/
