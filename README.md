@@ -79,13 +79,15 @@ python -m venv .venv
 
 ## Technic Studio 3D (`technic_studio/`)
 
+- **Live Demo (Firebase Hosting):** https://technic-studio-3d.web.app
+
 Ứng dụng web 3D (Three.js + Vite) cho phép tự ráp mô hình LEGO Technic & linh kiện DIY tỷ lệ thật `1:1 mm` (lưới `8 mm = 1 stud`), hỗ trợ 71 linh kiện, kéo thả trục XYZ, xoay 90°, đối xứng `M`, X-Ray, quay thử bánh răng, đo tỷ lệ **Galaxy S26 Ultra 1:1** và xuất **MuJoCo `.xml`**.
 
 ```bash
 cd technic_studio
 npm install
-npm run dev
-# Mở http://127.0.0.1:5175/
+npm run dev       # Chạy local: http://127.0.0.1:5175/
+npm run deploy    # Build & deploy lên https://technic-studio-3d.web.app
 ```
 
 Các file mô hình JSON đi kèm trong `technic_studio/`:
