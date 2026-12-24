@@ -40,6 +40,9 @@
         </div>
 
         <div class="toolbar-group">
+          <button id="btn-steps" class="tool-btn" title="Hướng dẫn lắp từng bước & tách riêng từng bộ phận (Phím B)">
+            📖 Từng bước
+          </button>
           <button id="btn-spin" class="tool-btn accent" title="Chạy thử quay bánh răng & bánh xe (Space)">
             ▶ Quay thử
           </button>
@@ -104,6 +107,28 @@
         <!-- Center: 3D Viewport -->
         <main class="viewport-wrap">
           <div id="viewport"></div>
+
+          <!-- Interactive LEGO Technic Step-by-Step Build Guide Bar -->
+          <div id="step-guide-bar" class="step-guide-bar" hidden>
+            <div class="step-top">
+              <div class="step-nav">
+                <button id="step-prev" class="step-btn" title="Bước trước ([)">◀</button>
+                <span id="step-counter" class="step-counter">Bước 1 / 6</span>
+                <button id="step-next" class="step-btn" title="Bước tiếp (])">▶</button>
+              </div>
+              <div id="step-pills" class="step-pills"></div>
+              <div class="step-toggles">
+                <button id="step-isolate" class="step-btn" title="Chỉ hiện riêng linh kiện của bộ phận này">
+                  ◎ Chỉ cụm này
+                </button>
+                <button id="step-close" class="step-btn" title="Thoát chế độ từng bước (hiện toàn bộ)">✕</button>
+              </div>
+            </div>
+            <div class="step-info">
+              <span id="step-title" class="step-title"></span>
+              <span id="step-tip" class="step-tip"></span>
+            </div>
+          </div>
 
           <!-- Camera Quick Views -->
           <div class="cam-hud">

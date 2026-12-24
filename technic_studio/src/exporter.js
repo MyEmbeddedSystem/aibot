@@ -67,12 +67,26 @@ export function exportToMuJoCoXML(items, meshMap) {
       const bodyName = `wheel_${item.id}`;
       const jointName = `j_${bodyName}`;
       const quat = toMjQuat(item.rot, false);
-      wheelBodies.push(`      <body name="${bodyName}" pos="${pos}" quat="${quat}">
+      const isCenterSupportWheel = Math.abs(item.pos[0]) < 8;
+      if (isCenterSupportWheel) {
+        // Passive low-side-friction support wheel on fixed rear swing-arm (rolls freely, glides cleanly on turns)
+        wheelBodies.push(`      <body name="${bodyName}" pos="${pos}" quat="${quat}">
+        <joint name="${jointName}" type="hinge" axis="1 0 0" damping="0.0008"/>
+        <geom type="cylinder" size="${radius.toFixed(4)} ${halfW.toFixed(4)}" euler="0 90 0" rgba="0.24 0.27 0.33 1" mass="0.018" friction="0.12 0.002 0.0001"/>
+      </body>`);
+        excludes.push(`    <exclude body1="robot_assembly" body2="${bodyName}"/>`);
+      } else {
+        wheelBodies.push(`      <body name="${bodyName}" pos="${pos}" quat="${quat}">
         <joint name="${jointName}" type="hinge" axis="1 0 0" damping="0.002"/>
         <geom type="cylinder" size="${radius.toFixed(4)} ${halfW.toFixed(4)}" euler="0 90 0" rgba="0.18 0.21 0.26 1" mass="0.035" friction="1.1 0.005 0.0002"/>
       </body>`);
-      excludes.push(`    <exclude body1="robot_assembly" body2="${bodyName}"/>`);
-      actuators.push(`    <velocity name="drive_${bodyName}" joint="${jointName}" kv="0.02" forcerange="-0.3 0.3"/>`);
+        excludes.push(`    <exclude body1="robot_assembly" body2="${bodyName}"/>`);
+        actuators.push(`    <velocity name="drive_${bodyName}" joint="${jointName}" kv="0.02" forcerange="-0.3 0.3"/>`);
+      }
+    } else if (item.partId === 'caster_ball') {
+      chassisGeoms.push(
+        `      <geom name="part_${item.id}_caster_ball" type="sphere" pos="${(item.pos[0] / 1000).toFixed(4)} ${(-item.pos[2] / 1000).toFixed(4)} ${((item.pos[1] - 2.2) / 1000).toFixed(4)}" size="0.0068" rgba="0.86 0.89 0.92 1" mass="0.012" friction="0.02 0.001 0.0001"/>`
+      );
     } else if (def.category === 'gears' && item.partId !== 'gear_rack_7') {
       const radius = Math.max(sy, sz);
       const halfW = sx;

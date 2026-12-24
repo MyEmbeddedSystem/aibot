@@ -24,6 +24,17 @@ export const CATEGORIES = [
   { id: 'electronics', label: 'Điện tử DIY' },
 ];
 
+// Shared geometry cache so repeated beams/gears/axles/bushes share 1 GPU VBO!
+const geoCache = new Map();
+function cachedGeo(key, factory) {
+  let g = geoCache.get(key);
+  if (!g) {
+    g = factory();
+    geoCache.set(key, g);
+  }
+  return g;
+}
+
 // Shared material helpers
 function plasticMat(hex, roughness = 0.36, metalness = 0.04) {
   return new THREE.MeshStandardMaterial({
@@ -54,37 +65,40 @@ function rubberMat(hex = '#3a414f') {
 
 function buildStraightBeam(lengthStuds, colorHex, thickness = 7.8, width = 7.8) {
   const group = new THREE.Group();
-  const r = width / 2;
-  const span = (lengthStuds - 1) * STUD;
-  const halfSpan = span / 2;
+  const geo = cachedGeo(`beam:${lengthStuds}:${thickness}:${width}`, () => {
+    const r = width / 2;
+    const span = (lengthStuds - 1) * STUD;
+    const halfSpan = span / 2;
 
-  const shape = new THREE.Shape();
-  if (lengthStuds === 1) {
-    shape.absarc(0, 0, r, 0, Math.PI * 2, false);
-  } else {
-    shape.absarc(-halfSpan, 0, r, Math.PI / 2, (Math.PI * 3) / 2, false);
-    shape.absarc(halfSpan, 0, r, -Math.PI / 2, Math.PI / 2, false);
-    shape.closePath();
-  }
+    const shape = new THREE.Shape();
+    if (lengthStuds === 1) {
+      shape.absarc(0, 0, r, 0, Math.PI * 2, false);
+    } else {
+      shape.absarc(-halfSpan, 0, r, Math.PI / 2, (Math.PI * 3) / 2, false);
+      shape.absarc(halfSpan, 0, r, -Math.PI / 2, Math.PI / 2, false);
+      shape.closePath();
+    }
 
-  for (let i = 0; i < lengthStuds; i++) {
-    const cx = -halfSpan + i * STUD;
-    const hole = new THREE.Path();
-    hole.absarc(cx, 0, 2.4, 0, Math.PI * 2, true);
-    shape.holes.push(hole);
-  }
+    for (let i = 0; i < lengthStuds; i++) {
+      const cx = -halfSpan + i * STUD;
+      const hole = new THREE.Path();
+      hole.absarc(cx, 0, 2.4, 0, Math.PI * 2, true);
+      shape.holes.push(hole);
+    }
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.25,
-    bevelThickness: 0.25,
-    curveSegments: 16,
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: thickness,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      steps: 1,
+      bevelSize: 0.25,
+      bevelThickness: 0.25,
+      curveSegments: 12,
+    });
+    g.translate(0, 0, -thickness / 2);
+    g.rotateX(Math.PI / 2);
+    return g;
   });
-  geo.translate(0, 0, -thickness / 2);
-  geo.rotateX(Math.PI / 2);
 
   const mesh = new THREE.Mesh(geo, plasticMat(colorHex));
   mesh.castShadow = true;
@@ -224,54 +238,57 @@ function buildHFrame(colorHex) {
 
 function buildFrame(studsX, studsZ, colorHex, thickness = 7.8) {
   const group = new THREE.Group();
-  const halfX = ((studsX - 1) * STUD) / 2 + 3.9;
-  const halfZ = ((studsZ - 1) * STUD) / 2 + 3.9;
-  const innerX = halfX - 7.8;
-  const innerZ = halfZ - 7.8;
-  const cr = 2.6;
+  const geo = cachedGeo(`frame:${studsX}:${studsZ}:${thickness}`, () => {
+    const halfX = ((studsX - 1) * STUD) / 2 + 3.9;
+    const halfZ = ((studsZ - 1) * STUD) / 2 + 3.9;
+    const innerX = halfX - 7.8;
+    const innerZ = halfZ - 7.8;
+    const cr = 2.6;
 
-  const shape = new THREE.Shape();
-  shape.moveTo(-halfX + cr, -halfZ);
-  shape.lineTo(halfX - cr, -halfZ);
-  shape.quadraticCurveTo(halfX, -halfZ, halfX, -halfZ + cr);
-  shape.lineTo(halfX, halfZ - cr);
-  shape.quadraticCurveTo(halfX, halfZ, halfX - cr, halfZ);
-  shape.lineTo(-halfX + cr, halfZ);
-  shape.quadraticCurveTo(-halfX, halfZ, -halfX, halfZ - cr);
-  shape.lineTo(-halfX, -halfZ + cr);
-  shape.quadraticCurveTo(-halfX, -halfZ, -halfX + cr, -halfZ);
+    const shape = new THREE.Shape();
+    shape.moveTo(-halfX + cr, -halfZ);
+    shape.lineTo(halfX - cr, -halfZ);
+    shape.quadraticCurveTo(halfX, -halfZ, halfX, -halfZ + cr);
+    shape.lineTo(halfX, halfZ - cr);
+    shape.quadraticCurveTo(halfX, halfZ, halfX - cr, halfZ);
+    shape.lineTo(-halfX + cr, halfZ);
+    shape.quadraticCurveTo(-halfX, halfZ, -halfX, halfZ - cr);
+    shape.lineTo(-halfX, -halfZ + cr);
+    shape.quadraticCurveTo(-halfX, -halfZ, -halfX + cr, -halfZ);
 
-  const cutout = new THREE.Path();
-  cutout.moveTo(-innerX, -innerZ);
-  cutout.lineTo(-innerX, innerZ);
-  cutout.lineTo(innerX, innerZ);
-  cutout.lineTo(innerX, -innerZ);
-  cutout.closePath();
-  shape.holes.push(cutout);
+    const cutout = new THREE.Path();
+    cutout.moveTo(-innerX, -innerZ);
+    cutout.lineTo(-innerX, innerZ);
+    cutout.lineTo(innerX, innerZ);
+    cutout.lineTo(innerX, -innerZ);
+    cutout.closePath();
+    shape.holes.push(cutout);
 
-  const startX = -((studsX - 1) * STUD) / 2;
-  const startZ = -((studsZ - 1) * STUD) / 2;
-  for (let ix = 0; ix < studsX; ix++) {
-    for (let iz = 0; iz < studsZ; iz++) {
-      if (ix === 0 || ix === studsX - 1 || iz === 0 || iz === studsZ - 1) {
-        const h = new THREE.Path();
-        h.absarc(startX + ix * STUD, startZ + iz * STUD, 2.4, 0, Math.PI * 2, true);
-        shape.holes.push(h);
+    const startX = -((studsX - 1) * STUD) / 2;
+    const startZ = -((studsZ - 1) * STUD) / 2;
+    for (let ix = 0; ix < studsX; ix++) {
+      for (let iz = 0; iz < studsZ; iz++) {
+        if (ix === 0 || ix === studsX - 1 || iz === 0 || iz === studsZ - 1) {
+          const h = new THREE.Path();
+          h.absarc(startX + ix * STUD, startZ + iz * STUD, 2.4, 0, Math.PI * 2, true);
+          shape.holes.push(h);
+        }
       }
     }
-  }
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.22,
-    bevelThickness: 0.22,
-    curveSegments: 14,
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: thickness,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      steps: 1,
+      bevelSize: 0.22,
+      bevelThickness: 0.22,
+      curveSegments: 12,
+    });
+    g.translate(0, 0, -thickness / 2);
+    g.rotateX(Math.PI / 2);
+    return g;
   });
-  geo.translate(0, 0, -thickness / 2);
-  geo.rotateX(Math.PI / 2);
 
   const mesh = new THREE.Mesh(geo, plasticMat(colorHex));
   mesh.castShadow = true;
@@ -361,8 +378,10 @@ function buildCrossAxle(lengthStuds, colorHex) {
   const group = new THREE.Group();
   const len = lengthStuds * STUD - 0.4;
   const mat = plasticMat(colorHex, 0.34, 0.08);
-  const hBar = new THREE.Mesh(new THREE.BoxGeometry(len, 1.75, 4.75), mat);
-  const vBar = new THREE.Mesh(new THREE.BoxGeometry(len, 4.75, 1.75), mat);
+  const hGeo = cachedGeo(`axleH:${lengthStuds}`, () => new THREE.BoxGeometry(len, 1.75, 4.75));
+  const vGeo = cachedGeo(`axleV:${lengthStuds}`, () => new THREE.BoxGeometry(len, 4.75, 1.75));
+  const hBar = new THREE.Mesh(hGeo, mat);
+  const vBar = new THREE.Mesh(vGeo, mat);
   hBar.castShadow = vBar.castShadow = true;
   hBar.receiveShadow = vBar.receiveShadow = true;
   group.add(hBar, vBar);
@@ -430,25 +449,28 @@ function buildPin(lengthStuds, colorHex, mode = 'normal') {
 
 function buildBush(isHalf, colorHex) {
   const group = new THREE.Group();
-  const len = isHalf ? 3.8 : 7.6;
-  const outerR = isHalf ? 3.8 : 3.9;
-  const shape = new THREE.Shape();
-  shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
-  const hole = new THREE.Path();
-  hole.absarc(0, 0, 2.3, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
+  const geo = cachedGeo(`bush:${isHalf ? 'half' : 'full'}`, () => {
+    const len = isHalf ? 3.8 : 7.6;
+    const outerR = isHalf ? 3.8 : 3.9;
+    const shape = new THREE.Shape();
+    shape.absarc(0, 0, outerR, 0, Math.PI * 2, false);
+    const hole = new THREE.Path();
+    hole.absarc(0, 0, 2.3, 0, Math.PI * 2, true);
+    shape.holes.push(hole);
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: len,
-    bevelEnabled: true,
-    bevelSegments: 2,
-    steps: 1,
-    bevelSize: 0.2,
-    bevelThickness: 0.2,
-    curveSegments: 20,
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: len,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      steps: 1,
+      bevelSize: 0.2,
+      bevelThickness: 0.2,
+      curveSegments: 14,
+    });
+    g.translate(0, 0, -len / 2);
+    g.rotateY(Math.PI / 2);
+    return g;
   });
-  geo.translate(0, 0, -len / 2);
-  geo.rotateY(Math.PI / 2);
 
   const mesh = new THREE.Mesh(geo, plasticMat(colorHex));
   mesh.castShadow = true;
@@ -566,70 +588,71 @@ function buildShockAbsorber(springColor) {
 function buildGear(teeth, colorHex) {
   const group = new THREE.Group();
   const pitchR = teeth * 0.5;
-  const addendum = Math.min(0.95, pitchR * 0.24);
   const dedendum = Math.min(1.15, pitchR * 0.28);
-  const outerR = pitchR + addendum;
   const rootR = Math.max(2.9, pitchR - dedendum);
   const thickness = teeth <= 8 ? 7.6 : 5.4;
 
-  const shape = new THREE.Shape();
-  const step = (Math.PI * 2) / teeth;
+  const geo = cachedGeo(`gear:${teeth}`, () => {
+    const addendum = Math.min(0.95, pitchR * 0.24);
+    const outerR = pitchR + addendum;
+    const shape = new THREE.Shape();
+    const step = (Math.PI * 2) / teeth;
 
-  for (let i = 0; i < teeth; i++) {
-    const a0 = i * step;
-    const a1 = a0 + step * 0.22;
-    const a2 = a0 + step * 0.34;
-    const a3 = a0 + step * 0.66;
-    const a4 = a0 + step * 0.78;
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.22;
+      const a2 = a0 + step * 0.34;
+      const a3 = a0 + step * 0.66;
+      const a4 = a0 + step * 0.78;
 
-    const p0x = Math.cos(a0) * rootR;
-    const p0y = Math.sin(a0) * rootR;
-    if (i === 0) shape.moveTo(p0x, p0y);
-    else shape.lineTo(p0x, p0y);
+      const p0x = Math.cos(a0) * rootR;
+      const p0y = Math.sin(a0) * rootR;
+      if (i === 0) shape.moveTo(p0x, p0y);
+      else shape.lineTo(p0x, p0y);
 
-    shape.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
-    shape.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
-    shape.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
-    shape.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
-  }
-  shape.closePath();
-
-  const centerHole = new THREE.Path();
-  centerHole.absarc(0, 0, 2.35, 0, Math.PI * 2, true);
-  shape.holes.push(centerHole);
-
-  if (teeth >= 24) {
-    const holeRingR = teeth >= 36 ? 11.5 : 7.0;
-    const count = teeth >= 36 ? 6 : 4;
-    for (let k = 0; k < count; k++) {
-      const ang = (k / count) * Math.PI * 2 + Math.PI / 4;
-      const h = new THREE.Path();
-      h.absarc(Math.cos(ang) * holeRingR, Math.sin(ang) * holeRingR, 2.35, 0, Math.PI * 2, true);
-      shape.holes.push(h);
+      shape.lineTo(Math.cos(a1) * rootR, Math.sin(a1) * rootR);
+      shape.lineTo(Math.cos(a2) * outerR, Math.sin(a2) * outerR);
+      shape.lineTo(Math.cos(a3) * outerR, Math.sin(a3) * outerR);
+      shape.lineTo(Math.cos(a4) * rootR, Math.sin(a4) * rootR);
     }
-  }
+    shape.closePath();
 
-  const geo = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness,
-    bevelEnabled: true,
-    bevelSegments: 1,
-    steps: 1,
-    bevelSize: 0.16,
-    bevelThickness: 0.16,
-    curveSegments: 12,
+    const centerHole = new THREE.Path();
+    centerHole.absarc(0, 0, 2.35, 0, Math.PI * 2, true);
+    shape.holes.push(centerHole);
+
+    if (teeth >= 24) {
+      const holeRingR = teeth >= 36 ? 11.5 : 7.0;
+      const count = teeth >= 36 ? 6 : 4;
+      for (let k = 0; k < count; k++) {
+        const ang = (k / count) * Math.PI * 2 + Math.PI / 4;
+        const h = new THREE.Path();
+        h.absarc(Math.cos(ang) * holeRingR, Math.sin(ang) * holeRingR, 2.35, 0, Math.PI * 2, true);
+        shape.holes.push(h);
+      }
+    }
+
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: thickness,
+      bevelEnabled: true,
+      bevelSegments: 1,
+      steps: 1,
+      bevelSize: 0.16,
+      bevelThickness: 0.16,
+      curveSegments: 10,
+    });
+    g.translate(0, 0, -thickness / 2);
+    g.rotateY(Math.PI / 2);
+    return g;
   });
-  geo.translate(0, 0, -thickness / 2);
-  geo.rotateY(Math.PI / 2);
 
   const mesh = new THREE.Mesh(geo, plasticMat(colorHex, 0.34, 0.06));
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   group.add(mesh);
 
-  const dot = new THREE.Mesh(
-    new THREE.CylinderGeometry(1.1, 1.1, thickness + 0.5, 10),
-    plasticMat('#ffffff', 0.3)
-  );
+  const dotGeo = cachedGeo(`gearDot:${thickness}`, () => new THREE.CylinderGeometry(1.1, 1.1, thickness + 0.5, 10));
+  const dot = new THREE.Mesh(dotGeo, plasticMat('#ffffff', 0.3));
   dot.rotation.z = Math.PI / 2;
   dot.position.set(0, Math.max(3.2, rootR * 0.62), 0);
   group.add(dot);

@@ -33,7 +33,11 @@ const state = {
   xray: false,
   lightTheme: true,
   showPhoneRef: true,
-  items: [], // { id, partId, pos: [x,y,z], rot: [rx,ry,rz], color, hidden? }
+  stepMode: false,
+  currentStep: 1,
+  stepIsolate: false,
+  stepsMeta: [],
+  items: [], // { id, partId, pos: [x,y,z], rot: [rx,ry,rz], color, hidden?, step? }
   undoStack: [],
   redoStack: [],
 };
@@ -50,23 +54,52 @@ scene.background = new THREE.Color('#98a4b5');
 const camera = new THREE.PerspectiveCamera(42, 1, 1, 4000);
 camera.position.set(170, 145, 210);
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;
+renderer.shadowMap.needsUpdate = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.96;
 viewport.appendChild(renderer.domElement);
 
+// On-demand render scheduler (0% GPU when idle, instant 60fps when interacting or spinning!)
+const clock = new THREE.Clock();
+let renderRequested = false;
+let rafActive = false;
+let dampingFrames = 0;
+
+function markShadowsDirty() {
+  renderer.shadowMap.needsUpdate = true;
+  requestRender();
+}
+
+function requestRender(extraDampFrames = 0) {
+  if (extraDampFrames > dampingFrames) dampingFrames = extraDampFrames;
+  renderRequested = true;
+  if (!rafActive) {
+    rafActive = true;
+    clock.getDelta(); // reset dt after idle pause
+    requestAnimationFrame(renderLoop);
+  }
+}
+
 // Studio IBL Environment (subtle reflections without glare)
 const pmremGen = new THREE.PMREMGenerator(renderer);
-scene.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+const roomEnv = new RoomEnvironment();
+scene.environment = pmremGen.fromScene(roomEnv, 0.04).texture;
 scene.environmentIntensity = 0.48;
+roomEnv.dispose();
+pmremGen.dispose();
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.target.set(0, 40, 0);
+controls.addEventListener('change', () => requestRender(20));
+controls.addEventListener('start', () => requestRender(30));
+controls.addEventListener('end', () => requestRender(35));
 // Trackpad-friendly: Left-drag orbits, Shift+Left-drag or Right-drag pans, Scroll zooms!
 // Quick click (drag < 6px) places/selects/deletes parts cleanly.
 controls.mouseButtons = {
@@ -178,6 +211,8 @@ transformControls.addEventListener('dragging-changed', (e) => {
   }
 });
 
+transformControls.addEventListener('change', () => requestRender());
+
 transformControls.addEventListener('objectChange', () => {
   if (!gizmoDragging || state.selectedIds.size === 0) return;
   const dx = snapVal(gizmoProxy.position.x - gizmoStartProxyPos.x);
@@ -193,6 +228,7 @@ transformControls.addEventListener('objectChange', () => {
   }
   updateSelectionBoxes();
   updateInspectorValuesOnly();
+  markShadowsDirty();
 });
 
 function syncGizmoAttachment() {
@@ -226,10 +262,22 @@ let ghostGroup = null;
 function updateGhostVisibility() {
   if (!ghostGroup) return;
   ghostGroup.visible = state.mode === 'place' && state.pointerInViewport;
+  requestRender();
+}
+
+function disposeGroupMaterials(group) {
+  if (!group) return;
+  group.traverse((obj) => {
+    if (obj.isMesh && obj.material) {
+      if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
+      else obj.material.dispose();
+    }
+  });
 }
 
 function rebuildGhost() {
   if (ghostGroup) {
+    disposeGroupMaterials(ghostGroup);
     scene.remove(ghostGroup);
     ghostGroup = null;
   }
@@ -279,21 +327,77 @@ function buildItemMesh(item) {
     if (obj.isMesh) obj.userData.itemId = item.id;
   });
 
-  applyXrayToGroup(wrapper, def.category);
   return wrapper;
 }
 
-function applyXrayToGroup(group, category) {
-  const shouldFade = state.xray && category === 'beams';
-  group.traverse((obj) => {
+function getItemStep(item) {
+  if (typeof item.step === 'number' && item.step >= 1) return item.step;
+  const def = PARTS_BY_ID[item.partId];
+  if (!def) return 1;
+  if (def.category === 'beams') return 1;
+  if (def.category === 'axles') return 2;
+  if (def.category === 'gears' || def.category === 'wheels') return 3;
+  return 4;
+}
+
+function getEffectiveStepsMeta() {
+  const maxStep = state.items.reduce((m, it) => Math.max(m, getItemStep(it)), 1);
+  if (state.stepsMeta && state.stepsMeta.length >= maxStep) {
+    return state.stepsMeta.slice(0, maxStep);
+  }
+  const fallbackTitles = [
+    'Khung & Thanh kết cấu',
+    'Trục & Chốt liên kết',
+    'Bánh răng & Bánh xe',
+    'Linh kiện điện tử DIY',
+  ];
+  const out = [];
+  for (let s = 1; s <= maxStep; s++) {
+    out.push({
+      step: s,
+      title: fallbackTitles[s - 1] || `Cụm lắp ráp ${s}`,
+      tip: 'Lắp các chi tiết đang sáng rõ vào đúng vị trí lưới 8 mm.',
+    });
+  }
+  return out;
+}
+
+function applyVisualStateToItem(item) {
+  const grp = meshMap.get(item.id);
+  const def = PARTS_BY_ID[item.partId];
+  if (!grp || !def) return;
+
+  if (item.hidden) {
+    grp.visible = false;
+    return;
+  }
+
+  let fadeOpacity = null;
+  if (state.stepMode) {
+    const s = getItemStep(item);
+    if (state.stepIsolate) {
+      grp.visible = s === state.currentStep;
+    } else {
+      grp.visible = s <= state.currentStep;
+      if (s < state.currentStep) fadeOpacity = 0.34;
+    }
+  } else {
+    grp.visible = true;
+  }
+
+  if (state.xray && def.category === 'beams') {
+    fadeOpacity = fadeOpacity === null ? 0.22 : Math.min(fadeOpacity, 0.22);
+  }
+
+  grp.traverse((obj) => {
     if (obj.isMesh && obj.material) {
       if (obj.userData.origOpacity === undefined) {
         obj.userData.origOpacity = obj.material.opacity;
         obj.userData.origTransparent = obj.material.transparent;
       }
-      if (shouldFade) {
+      if (fadeOpacity !== null) {
         obj.material.transparent = true;
-        obj.material.opacity = 0.22;
+        obj.material.opacity = fadeOpacity;
         obj.material.depthWrite = false;
       } else {
         obj.material.transparent = obj.userData.origTransparent;
@@ -307,10 +411,10 @@ function applyXrayToGroup(group, category) {
 
 function refreshXrayAll() {
   for (const item of state.items) {
-    const grp = meshMap.get(item.id);
-    const def = PARTS_BY_ID[item.partId];
-    if (grp && def) applyXrayToGroup(grp, def.category);
+    applyVisualStateToItem(item);
   }
+  invalidatePickCache();
+  markShadowsDirty();
 }
 
 function snapshotForUndo() {
@@ -320,7 +424,10 @@ function snapshotForUndo() {
 }
 
 function restoreItems(itemsData, saveLocal = true) {
-  for (const grp of meshMap.values()) partsRoot.remove(grp);
+  for (const grp of meshMap.values()) {
+    disposeGroupMaterials(grp);
+    partsRoot.remove(grp);
+  }
   meshMap.clear();
 
   state.items = itemsData.map((it) => ({
@@ -330,6 +437,7 @@ function restoreItems(itemsData, saveLocal = true) {
     rot: [...it.rot],
     color: it.color,
     hidden: Boolean(it.hidden),
+    ...(typeof it.step === 'number' ? { step: it.step } : {}),
   }));
   nextItemId = state.items.reduce((m, it) => Math.max(m, it.id + 1), nextItemId);
 
@@ -338,16 +446,20 @@ function restoreItems(itemsData, saveLocal = true) {
     if (grp) {
       partsRoot.add(grp);
       meshMap.set(item.id, grp);
+      applyVisualStateToItem(item);
     }
   }
 
   for (const id of [...state.selectedIds]) {
     if (!meshMap.has(id)) state.selectedIds.delete(id);
   }
+  renderStepBar();
+  invalidatePickCache();
   updateSelectionUI();
   updateBOM();
   updateDimensions();
   updateUnhideButton();
+  markShadowsDirty();
   if (saveLocal) persistToLocalStorage();
 }
 
@@ -360,15 +472,19 @@ function addItem(partId, pos, rot, color, pushUndo = true) {
     rot: [...rot],
     color,
     hidden: false,
+    ...(state.stepMode ? { step: state.currentStep } : {}),
   };
   state.items.push(item);
   const grp = buildItemMesh(item);
   if (grp) {
     partsRoot.add(grp);
     meshMap.set(item.id, grp);
+    applyVisualStateToItem(item);
   }
+  invalidatePickCache();
   updateBOM();
   updateDimensions();
+  markShadowsDirty();
   persistToLocalStorage();
   return item;
 }
@@ -381,15 +497,18 @@ function deleteItems(idsSet) {
     if (idx !== -1) state.items.splice(idx, 1);
     const grp = meshMap.get(id);
     if (grp) {
+      disposeGroupMaterials(grp);
       partsRoot.remove(grp);
       meshMap.delete(id);
     }
     state.selectedIds.delete(id);
   }
+  invalidatePickCache();
   updateSelectionUI();
   updateBOM();
   updateDimensions();
   updateUnhideButton();
+  markShadowsDirty();
   persistToLocalStorage();
 }
 
@@ -404,12 +523,17 @@ function updateItemTransform(id, newPos, newRot, newColor = null, pushUndo = tru
   if (newColor && newColor !== item.color) {
     item.color = newColor;
     const oldGrp = meshMap.get(id);
-    if (oldGrp) partsRoot.remove(oldGrp);
+    if (oldGrp) {
+      disposeGroupMaterials(oldGrp);
+      partsRoot.remove(oldGrp);
+    }
     const newGrp = buildItemMesh(item);
     if (newGrp) {
       partsRoot.add(newGrp);
       meshMap.set(id, newGrp);
+      applyVisualStateToItem(item);
     }
+    invalidatePickCache();
   } else {
     const grp = meshMap.get(id);
     if (grp) {
@@ -421,12 +545,15 @@ function updateItemTransform(id, newPos, newRot, newColor = null, pushUndo = tru
   updateSelectionUI();
   updateBOM();
   updateDimensions();
+  markShadowsDirty();
   persistToLocalStorage();
 }
 
 function updateSelectionBoxes() {
   while (selectionBoxes.length > 0) {
-    scene.remove(selectionBoxes.pop());
+    const b = selectionBoxes.pop();
+    scene.remove(b);
+    b.dispose();
   }
   for (const id of state.selectedIds) {
     const grp = meshMap.get(id);
@@ -436,6 +563,7 @@ function updateSelectionBoxes() {
       selectionBoxes.push(box);
     }
   }
+  requestRender();
 }
 
 function updateSelectionUI() {
@@ -483,7 +611,14 @@ function setPointerFromEvent(e) {
   pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 }
 
+// Cached list of visible pickable meshes (rebuilt only on scene mutations!)
+let cachedPickMeshes = null;
+function invalidatePickCache() {
+  cachedPickMeshes = null;
+}
+
 function getVisiblePartMeshes() {
+  if (cachedPickMeshes) return cachedPickMeshes;
   const arr = [];
   for (const grp of meshMap.values()) {
     if (!grp.visible) continue;
@@ -491,6 +626,7 @@ function getVisiblePartMeshes() {
       if (obj.isMesh) arr.push(obj);
     });
   }
+  cachedPickMeshes = arr;
   return arr;
 }
 
@@ -515,10 +651,13 @@ function updateGhostFromPointer(e) {
     }
   }
   ghostGroup.position.set(...state.ghostPos);
+  requestRender();
 }
 
-// Mouse Interaction
+// Mouse Interaction (rAF-throttled ghost raycasting!)
 let pointerDownPos = null;
+let pendingMoveEvent = null;
+let moveRafScheduled = false;
 
 renderer.domElement.addEventListener('pointerenter', () => {
   state.pointerInViewport = true;
@@ -527,6 +666,7 @@ renderer.domElement.addEventListener('pointerenter', () => {
 
 renderer.domElement.addEventListener('pointerleave', () => {
   state.pointerInViewport = false;
+  pendingMoveEvent = null;
   updateGhostVisibility();
 });
 
@@ -535,7 +675,19 @@ renderer.domElement.addEventListener('pointermove', (e) => {
     state.pointerInViewport = true;
     updateGhostVisibility();
   }
-  if (state.mode === 'place' && !pointerDownPos) updateGhostFromPointer(e);
+  if (state.mode === 'place' && !pointerDownPos) {
+    pendingMoveEvent = e;
+    if (!moveRafScheduled) {
+      moveRafScheduled = true;
+      requestAnimationFrame(() => {
+        moveRafScheduled = false;
+        if (pendingMoveEvent && state.mode === 'place' && !pointerDownPos) {
+          updateGhostFromPointer(pendingMoveEvent);
+          pendingMoveEvent = null;
+        }
+      });
+    }
+  }
 });
 
 renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -634,6 +786,7 @@ function updateLayerBadge() {
   document.getElementById('layer-badge').textContent = `Y: ${state.layerY} mm`;
   layerPlane.position.y = state.layerY - 4 + 0.12;
   layerPlane.visible = state.layerY > 4;
+  requestRender();
 }
 
 // Presets
@@ -650,6 +803,8 @@ function loadPreset(presetId) {
   if (!preset) return;
   snapshotForUndo();
   state.selectedIds.clear();
+  state.stepsMeta = preset.steps ? [...preset.steps] : [];
+  state.currentStep = 1;
   restoreItems(preset.items, true);
   fitCameraToModel();
   setStatus(`Đã tải mẫu: ${preset.name} (${preset.items.length} linh kiện)`);
@@ -857,9 +1012,16 @@ const bomTotalEl = document.getElementById('bom-total');
 const dimsBoxEl = document.getElementById('dims-box');
 
 function updateBOM() {
-  bomTotalEl.textContent = `${state.items.length} món`;
+  const activeItems = state.stepMode
+    ? state.items.filter((it) => getItemStep(it) === state.currentStep)
+    : state.items;
+
+  bomTotalEl.textContent = state.stepMode
+    ? `Bước ${state.currentStep}: ${activeItems.length} món`
+    : `${state.items.length} món`;
+
   const counts = new Map();
-  for (const it of state.items) {
+  for (const it of activeItems) {
     const def = PARTS_BY_ID[it.partId];
     if (!def) continue;
     const key = def.colorable ? `${it.partId}|${it.color}` : it.partId;
@@ -873,14 +1035,19 @@ function updateBOM() {
   }
 
   if (counts.size === 0) {
-    bomListEl.innerHTML = `<div class="empty-hint">Chưa có linh kiện nào trên bàn.</div>`;
+    bomListEl.innerHTML = `<div class="empty-hint">Chưa có linh kiện nào${state.stepMode ? ' ở bước này' : ' trên bàn'}.</div>`;
     return;
   }
 
   const rows = [...counts.values()].sort((a, b) => b.qty - a.qty);
-  bomListEl.innerHTML = rows
-    .map(
-      (r) => `
+  const hdr = state.stepMode
+    ? `<div class="bom-step-hdr">Cần lấy cho Bước ${state.currentStep} (${activeItems.length}/${state.items.length} món)</div>`
+    : '';
+  bomListEl.innerHTML =
+    hdr +
+    rows
+      .map(
+        (r) => `
       <div class="bom-row">
         <div class="bom-left">
           <span class="bom-dot" style="background:${r.color}"></span>
@@ -888,9 +1055,101 @@ function updateBOM() {
         </div>
         <span class="bom-qty">×${r.qty}</span>
       </div>`
-    )
-    .join('');
+      )
+      .join('');
 }
+
+// ==================== STEP-BY-STEP BUILD GUIDE ====================
+const stepBarEl = document.getElementById('step-guide-bar');
+const stepBtnToolbar = document.getElementById('btn-steps');
+const stepCounterEl = document.getElementById('step-counter');
+const stepPillsEl = document.getElementById('step-pills');
+const stepTitleEl = document.getElementById('step-title');
+const stepTipEl = document.getElementById('step-tip');
+const stepIsolateBtn = document.getElementById('step-isolate');
+
+function renderStepBar() {
+  stepBtnToolbar.classList.toggle('active', state.stepMode);
+  stepBarEl.hidden = !state.stepMode;
+  if (!state.stepMode) return;
+
+  const steps = getEffectiveStepsMeta();
+  const total = Math.max(1, steps.length);
+  if (state.currentStep > total) state.currentStep = total;
+  if (state.currentStep < 1) state.currentStep = 1;
+
+  const cur = steps[state.currentStep - 1] || {
+    step: state.currentStep,
+    title: `Bước ${state.currentStep}`,
+    tip: '',
+  };
+  stepCounterEl.textContent = `Bước ${state.currentStep} / ${total}`;
+  stepTitleEl.textContent = `${cur.step}. ${cur.title}`;
+  stepTipEl.textContent = cur.tip;
+  stepIsolateBtn.classList.toggle('active', state.stepIsolate);
+  stepIsolateBtn.textContent = state.stepIsolate ? '◎ Đang tách cụm' : '◎ Chỉ cụm này';
+
+  stepPillsEl.innerHTML = '';
+  steps.forEach((st) => {
+    const b = document.createElement('button');
+    b.className =
+      'step-pill' +
+      (st.step === state.currentStep ? ' active' : st.step < state.currentStep ? ' done' : '');
+    b.textContent = String(st.step);
+    b.title = `${st.step}. ${st.title}`;
+    b.addEventListener('click', () => setBuildStep(st.step));
+    stepPillsEl.appendChild(b);
+  });
+}
+
+function setBuildStep(stepNum, autoFit = false) {
+  const steps = getEffectiveStepsMeta();
+  const total = Math.max(1, steps.length);
+  state.currentStep = Math.max(1, Math.min(total, stepNum));
+  refreshXrayAll();
+  renderStepBar();
+  updateBOM();
+  updateDimensions();
+  if (autoFit) fitCameraToModel();
+  const cur = steps[state.currentStep - 1];
+  setStatus(`Bước ${state.currentStep}/${total}: ${cur ? cur.title : ''}`);
+}
+
+function toggleStepMode(forceVal = null) {
+  const next = forceVal !== null ? forceVal : !state.stepMode;
+  if (next && state.items.length === 0) {
+    setStatus('Bàn đang trống — hãy tải 1 mẫu trước khi mở hướng dẫn từng bước');
+    return;
+  }
+  state.stepMode = next;
+  if (state.stepMode) {
+    state.selectedIds.clear();
+    updateSelectionUI();
+    setBuildStep(state.currentStep, false);
+  } else {
+    refreshXrayAll();
+    renderStepBar();
+    updateBOM();
+    updateDimensions();
+    setStatus('Đã thoát chế độ từng bước — hiển thị toàn bộ mô hình');
+  }
+}
+
+stepBtnToolbar.addEventListener('click', () => toggleStepMode());
+document.getElementById('step-prev').addEventListener('click', () => setBuildStep(state.currentStep - 1));
+document.getElementById('step-next').addEventListener('click', () => setBuildStep(state.currentStep + 1));
+document.getElementById('step-close').addEventListener('click', () => toggleStepMode(false));
+stepIsolateBtn.addEventListener('click', () => {
+  state.stepIsolate = !state.stepIsolate;
+  refreshXrayAll();
+  renderStepBar();
+  updateDimensions();
+  setStatus(
+    state.stepIsolate
+      ? `Đang tách riêng cụm Bước ${state.currentStep} để soi 360°`
+      : `Đang hiện tích lũy Bước 1 → ${state.currentStep} (bước cũ làm mờ để dễ căn lỗ)`
+  );
+});
 
 function updateDimensions() {
   const visibleGroups = [...meshMap.values()].filter((g) => g.visible);
@@ -960,9 +1219,11 @@ function hideSelected() {
     }
   }
   state.selectedIds.clear();
+  invalidatePickCache();
   updateSelectionUI();
   updateDimensions();
   updateUnhideButton();
+  markShadowsDirty();
   persistToLocalStorage();
   setStatus(`Đã ẩn ${count} linh kiện — Bấm "👁 Hiện lại" góc trên phải để hiện`);
 }
@@ -971,11 +1232,12 @@ function unhideAll() {
   snapshotForUndo();
   for (const it of state.items) {
     it.hidden = false;
-    const grp = meshMap.get(it.id);
-    if (grp) grp.visible = true;
+    applyVisualStateToItem(it);
   }
+  invalidatePickCache();
   updateUnhideButton();
   updateDimensions();
+  markShadowsDirty();
   persistToLocalStorage();
   setStatus('Đã hiện lại toàn bộ linh kiện');
 }
@@ -989,6 +1251,7 @@ function rotateActive(axisIdx) {
         state.ghostRot[1] * DEG,
         state.ghostRot[2] * DEG
       );
+      requestRender();
     }
     setStatus(`Góc đặt: X=${state.ghostRot[0]}° Y=${state.ghostRot[1]}° Z=${state.ghostRot[2]}°`);
   } else if (state.selectedIds.size > 0) {
@@ -1048,6 +1311,7 @@ function fitCameraToModel() {
   controls.target.copy(center);
   camera.position.set(center.x + maxDim * 1.15, center.y + maxDim * 0.9, center.z + maxDim * 1.35);
   controls.update();
+  requestRender(12);
 }
 
 function setCameraView(view) {
@@ -1062,6 +1326,7 @@ function setCameraView(view) {
     return;
   }
   controls.update();
+  requestRender(12);
 }
 
 const themeBtn = document.getElementById('btn-theme');
@@ -1087,6 +1352,7 @@ function toggleTheme() {
     setStatus('Đã chuyển nền Tối dịu');
   }
   rebuildGrids();
+  requestRender();
 }
 
 // Toolbar Listeners
@@ -1122,6 +1388,7 @@ function toggleSpin() {
   spinBtn.classList.toggle('running', state.spinning);
   spinBtn.innerHTML = state.spinning ? '⏸ Dừng' : '▶ Quay thử';
   setStatus(state.spinning ? 'Đang chạy thử quay bánh răng & bánh xe' : 'Đã dừng chạy thử');
+  if (state.spinning) requestRender();
 }
 spinBtn.addEventListener('click', toggleSpin);
 
@@ -1139,6 +1406,7 @@ phoneBtn.addEventListener('click', () => {
   state.showPhoneRef = !state.showPhoneRef;
   phoneBtn.classList.toggle('active', state.showPhoneRef);
   phoneRefGroup.visible = state.showPhoneRef;
+  markShadowsDirty();
   setStatus(state.showPhoneRef ? 'Đã bật Galaxy S26 Ultra (163.6×78.1 mm) 1:1' : 'Đã ẩn thước Galaxy S26 Ultra');
 });
 
@@ -1156,14 +1424,19 @@ document.getElementById('btn-clear').addEventListener('click', () => {
 });
 
 document.getElementById('btn-save').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify({ version: 2, items: state.items }, null, 2)], {
+  const payload = {
+    version: 2,
+    ...(state.stepsMeta.length > 0 ? { steps: state.stepsMeta } : {}),
+    items: state.items,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: 'application/json',
   });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `technic-model-${Date.now()}.json`;
   a.click();
-  setStatus('Đã xuất file mô hình .json');
+  setStatus('Đã xuất file mô hình .json (kèm danh sách bước lắp)');
 });
 
 const fileInput = document.getElementById('file-input');
@@ -1179,6 +1452,8 @@ fileInput.addEventListener('change', (e) => {
       if (!Array.isArray(items)) throw new Error('Invalid format');
       snapshotForUndo();
       state.selectedIds.clear();
+      state.stepsMeta = Array.isArray(parsed.steps) ? parsed.steps : [];
+      state.currentStep = 1;
       restoreItems(items);
       fitCameraToModel();
       setStatus(`Đã mở ${file.name} (${items.length} linh kiện)`);
@@ -1243,6 +1518,9 @@ window.addEventListener('keydown', (e) => {
   else if (key === 'f') rotateActive(2);
   else if (key === 'g') cycleSnap();
   else if (key === 'x') toggleXray();
+  else if (key === 'b') toggleStepMode();
+  else if (e.key === '[' && state.stepMode) setBuildStep(state.currentStep - 1);
+  else if (e.key === ']' && state.stepMode) setBuildStep(state.currentStep + 1);
   else if (key === 'l') toggleTheme();
   else if (key === 'm') mirrorSelectedX();
   else if (key === 'h') hideSelected();
@@ -1274,7 +1552,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// ==================== RESIZE & RENDER LOOP ====================
+// ==================== RESIZE & ON-DEMAND RENDER LOOP ====================
 function onResize() {
   const w = viewport.clientWidth;
   const h = viewport.clientHeight;
@@ -1282,14 +1560,15 @@ function onResize() {
   camera.aspect = w / h;
   camera.updateProjectionMatrix();
   renderer.setSize(w, h);
+  requestRender();
 }
 window.addEventListener('resize', onResize);
 
-const clock = new THREE.Clock();
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-  controls.update();
+let frameCount = 0;
+
+function renderLoop() {
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const moved = controls.update();
 
   if (state.spinning) {
     for (const item of state.items) {
@@ -1297,15 +1576,36 @@ function animate() {
       const def = PARTS_BY_ID[item.partId];
       if (!def || !def.spinAxis) continue;
       const grp = meshMap.get(item.id);
-      const inner = grp?.getObjectByName('spinTarget');
+      if (!grp || !grp.visible) continue;
+      const inner = grp.getObjectByName('spinTarget');
       if (!inner) continue;
       const dir = (Math.round(item.pos[0] / 8) + Math.round(item.pos[2] / 8)) % 2 === 0 ? 1 : -1;
       inner.rotation[def.spinAxis] += dt * (def.spinSpeed || 1.2) * 1.8 * dir;
     }
+    renderer.shadowMap.needsUpdate = true;
   }
 
   renderer.render(scene, camera);
+  frameCount++;
+  renderRequested = false;
+
+  if (dampingFrames > 0) dampingFrames--;
+  if (state.spinning || moved || dampingFrames > 0 || renderRequested || gizmoDragging) {
+    requestAnimationFrame(renderLoop);
+  } else {
+    rafActive = false;
+  }
 }
+
+// Expose lightweight perf stats for verification
+window.__technicPerf = () => ({
+  geometries: renderer.info.memory.geometries,
+  textures: renderer.info.memory.textures,
+  drawCalls: renderer.info.render.calls,
+  triangles: renderer.info.render.triangles,
+  frameCount,
+  rafActive,
+});
 
 // ==================== INITIALIZE ====================
 renderSwatches();
@@ -1330,8 +1630,20 @@ try {
   // ignore
 }
 
+// Sync stepsMeta if restored model matches the starter preset
 if (!loadedFromStorage) {
   loadPreset('ai_bot_2w');
+} else {
+  const aiPreset = PRESETS.find((p) => p.id === 'ai_bot_2w');
+  if (aiPreset && state.items.length === aiPreset.items.length) {
+    state.stepsMeta = [...aiPreset.steps];
+    // Backfill step tags if saved scene was saved before step tags existed
+    if (state.items.every((it) => it.step === undefined)) {
+      state.items.forEach((it, idx) => {
+        if (aiPreset.items[idx]?.step) it.step = aiPreset.items[idx].step;
+      });
+    }
+  }
 }
 
-animate();
+requestRender(5);
