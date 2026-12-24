@@ -5,3 +5,4 @@ MUJOCO_LOG.TXT
 .DS_Store
 node_modules/
 dist/
+.firebase/
