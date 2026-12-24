@@ -32,7 +32,7 @@ const state = {
   spinning: false,
   xray: false,
   lightTheme: true,
-  showPhoneRef: false,
+  showPhoneRef: true,
   items: [], // { id, partId, pos: [x,y,z], rot: [rx,ry,rz], color, hidden? }
   undoStack: [],
   redoStack: [],
@@ -140,10 +140,10 @@ scene.add(layerPlane);
 const partsRoot = new THREE.Group();
 scene.add(partsRoot);
 
-// 1:1 Samsung Galaxy S26 Ultra scale reference
+// 1:1 Samsung Galaxy S26 Ultra scale reference (ON by default)
 const phoneRefGroup = PARTS_BY_ID['phone_s26u'].build('#9aa3ae');
 phoneRefGroup.position.set(0, 4, -128);
-phoneRefGroup.visible = false;
+phoneRefGroup.visible = true;
 scene.add(phoneRefGroup);
 
 // ==================== TRANSFORM GIZMO (DRAG X/Y/Z WITH GRID SNAP) ====================
