@@ -43,42 +43,62 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), khoảng *
 
 > Sơ đồ theo plan, **chưa test trên mạch thật**. Đọc [`docs/WIRING.md`](docs/WIRING.md) trước khi cấp điện: có thứ tự bật nguồn và phần an toàn.
 
-```mermaid
-flowchart LR
-  PIN["3 cell 18650<br/>khay 3S"] --> BMS["BMS 3S"]
-  BMS -->|"P+"| SW["Công tắc KCD1"]
-  SW --> L5["LM2596 #1<br/>5V"]
-  SW --> L3["LM2596 #2<br/>3.3V"]
-  L5 -->|"VM"| DRV["TB6612FNG"]
-  L3 --> ESP["ESP-12S"]
-  L3 --> TFT["Màn TFT 2.0"]
-  L3 -->|"VCC"| DRV
-  ESP -->|"SPI"| TFT
-  ESP -->|"điều khiển"| DRV
-  DRV --> ML["Motor trái"]
-  DRV --> MR["Motor phải"]
+```text
++----------------------+         +----------------+         +------------------+
+|     KHAY PIN 3S      |         |     BMS 3S     |         |  CÔNG TẮC KCD1   |
+|----------------------|         |----------------|         |------------------|
+| +  (cell 3)   ~11.1V |-------->| B+          P+ |-------->| chân 1           |
+| giữa cell 2-3  ~7.4V |-------->| B2             |         | chân 2           |
+| giữa cell 1-2  ~3.7V |-------->| B1             |         +------------------+
+| -  (cell 1)       0V |-------->| B-          P- |--------> GND CHUNG      |
++----------------------+         +----------------+                         |
+                                                          12V sau công tắc  |
+                  +-----------------------------------+---------------------+
+                  |                                   |
+                  v                                   v
+   +-----------------------------+     +-----------------------------+
+   |          LM2596 #1          |     |          LM2596 #2          |
+   |-----------------------------|     |-----------------------------|
+   | IN+  <- chân 2 công tắc     |     | IN+  <- chân 2 công tắc     |
+   | IN-  <- GND chung           |     | IN-  <- GND chung           |
+   | CHỈNH RA 5.0V TRƯỚC         |     | CHỈNH RA 3.3V TRƯỚC         |
+   | OUT+ -> TB6612 VM           |     | OUT+ -> 3V3 (ESP, màn, TB)  |
+   | OUT- -> GND chung           |     | OUT- -> GND chung           |
+   +-----------------------------+     +-----------------------------+
+                  | 5V                                | 3.3V
+                  v                                   v
+   +-----------------------------+     +-----------------------------+
+   |          TB6612FNG          |     |           ESP-12S           |
+   |-----------------------------|     |-----------------------------|
+   | VM   <- 5V   (LM2596 #1)    |     | 3V3  <- 3.3V (LM2596 #2)    |
+   | VCC  <- 3.3V (LM2596 #2)    |     | GND  <- GND chung           |
+   | STBY <- IO5                 |<----| IO5  -> TB6612 STBY         |
+   | AIN1 <- IO16                |<----| IO16 -> TB6612 AIN1         |
+   | AIN2 <- IO2                 |<----| IO2  -> TB6612 AIN2         |
+   | BIN1 <- IO4                 |<----| IO4  -> TB6612 BIN1         |
+   | BIN2 <- IO12                |<----| IO12 -> TB6612 BIN2         |
+   | PWMA <- 3.3V                |     | IO14 -> màn SCL             |
+   | PWMB <- 3.3V                |     | IO13 -> màn SDA             |
+   | GND  <- GND chung           |     | IO0  -> màn DC              |
+   | AO1, AO2 -> motor trái      |     | IO15 -> màn CS              |
+   | BO1, BO2 -> motor phải      |     | RST  -> màn RST             |
+   +-----------------------------+     +-----------------------------+
+          |               |                           |
+          v               v                           v
+   +-------------+ +-------------+     +-----------------------------+
+   |  MOTOR TRÁI | |  MOTOR PHẢI |     |     MÀN TFT GMT020-02-7P    |
+   |-------------| |-------------|     |-----------------------------|
+   | AO1, AO2    | | BO1, BO2    |     | GND  <- GND chung           |
+   +-------------+ +-------------+     | VCC  <- 3.3V (LM2596 #2)    |
+                                       | SCL  <- IO14                |
+                                       | SDA  <- IO13                |
+                                       | RST  <- RST                 |
+                                       | DC   <- IO0                 |
+                                       | CS   <- IO15                |
+                                       +-----------------------------+
 ```
 
-GND của tất cả nối chung về **P−** của BMS.
-
-| Màn hình | ESP |
-|---|---|
-| VCC / GND | 3V3 / GND |
-| SCL | IO14 |
-| SDA | IO13 |
-| DC | IO0 |
-| CS | IO15 |
-| RST | RST |
-
-| TB6612FNG | Nối vào |
-|---|---|
-| VM | 5V |
-| VCC, PWMA, PWMB | 3.3V |
-| STBY | IO5 |
-| AIN1 / AIN2 | IO16 / IO2 |
-| BIN1 / BIN2 | IO4 / IO12 |
-| AO1, AO2 | Motor trái |
-| BO1, BO2 | Motor phải |
+GND của tất cả nối chung về **P−** của BMS. Cầu chì 3A sẽ lắp thêm giữa P+ và công tắc.
 
 **Chỉnh LM2596 ra đúng 5V và 3.3V bằng đồng hồ trước khi nối ESP và màn hình.**
 

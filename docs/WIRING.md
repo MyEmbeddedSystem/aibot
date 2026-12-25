@@ -3,16 +3,68 @@
 > Sơ đồ theo plan, **chưa test trên mạch thật**. Lý do chọn chân và phần chưa chốt: [SPEC.md](SPEC.md).
 > Giai đoạn này chưa gắn cảm biến, chưa có cầu chì và trở 10 kΩ.
 
-## 1. Tổng quan
+## 1. Sơ đồ tổng thể
 
+```text
++----------------------+         +----------------+         +------------------+
+|     KHAY PIN 3S      |         |     BMS 3S     |         |  CÔNG TẮC KCD1   |
+|----------------------|         |----------------|         |------------------|
+| +  (cell 3)   ~11.1V |-------->| B+          P+ |-------->| chân 1           |
+| giữa cell 2-3  ~7.4V |-------->| B2             |         | chân 2           |
+| giữa cell 1-2  ~3.7V |-------->| B1             |         +------------------+
+| -  (cell 1)       0V |-------->| B-          P- |--------> GND CHUNG      |
++----------------------+         +----------------+                         |
+                                                          12V sau công tắc  |
+                  +-----------------------------------+---------------------+
+                  |                                   |
+                  v                                   v
+   +-----------------------------+     +-----------------------------+
+   |          LM2596 #1          |     |          LM2596 #2          |
+   |-----------------------------|     |-----------------------------|
+   | IN+  <- chân 2 công tắc     |     | IN+  <- chân 2 công tắc     |
+   | IN-  <- GND chung           |     | IN-  <- GND chung           |
+   | CHỈNH RA 5.0V TRƯỚC         |     | CHỈNH RA 3.3V TRƯỚC         |
+   | OUT+ -> TB6612 VM           |     | OUT+ -> 3V3 (ESP, màn, TB)  |
+   | OUT- -> GND chung           |     | OUT- -> GND chung           |
+   +-----------------------------+     +-----------------------------+
+                  | 5V                                | 3.3V
+                  v                                   v
+   +-----------------------------+     +-----------------------------+
+   |          TB6612FNG          |     |           ESP-12S           |
+   |-----------------------------|     |-----------------------------|
+   | VM   <- 5V   (LM2596 #1)    |     | 3V3  <- 3.3V (LM2596 #2)    |
+   | VCC  <- 3.3V (LM2596 #2)    |     | GND  <- GND chung           |
+   | STBY <- IO5                 |<----| IO5  -> TB6612 STBY         |
+   | AIN1 <- IO16                |<----| IO16 -> TB6612 AIN1         |
+   | AIN2 <- IO2                 |<----| IO2  -> TB6612 AIN2         |
+   | BIN1 <- IO4                 |<----| IO4  -> TB6612 BIN1         |
+   | BIN2 <- IO12                |<----| IO12 -> TB6612 BIN2         |
+   | PWMA <- 3.3V                |     | IO14 -> màn SCL             |
+   | PWMB <- 3.3V                |     | IO13 -> màn SDA             |
+   | GND  <- GND chung           |     | IO0  -> màn DC              |
+   | AO1, AO2 -> motor trái      |     | IO15 -> màn CS              |
+   | BO1, BO2 -> motor phải      |     | RST  -> màn RST             |
+   +-----------------------------+     +-----------------------------+
+          |               |                           |
+          v               v                           v
+   +-------------+ +-------------+     +-----------------------------+
+   |  MOTOR TRÁI | |  MOTOR PHẢI |     |     MÀN TFT GMT020-02-7P    |
+   |-------------| |-------------|     |-----------------------------|
+   | AO1, AO2    | | BO1, BO2    |     | GND  <- GND chung           |
+   +-------------+ +-------------+     | VCC  <- 3.3V (LM2596 #2)    |
+                                       | SCL  <- IO14                |
+                                       | SDA  <- IO13                |
+                                       | RST  <- RST                 |
+                                       | DC   <- IO0                 |
+                                       | CS   <- IO15                |
+                                       +-----------------------------+
 ```
-3 cell 18650 (khay 3S)
-   │  B− B1 B2 B+
-  BMS 3S
-   │ P+ ──(cầu chì 3A, lắp sau)── công tắc KCD1 ──┬── IN+ LM2596 #1 ── 5V   ── TB6612 VM ── 2 motor
-   │                                              └── IN+ LM2596 #2 ── 3.3V ── ESP, màn, TB6612 VCC
-   └ P− ───────────────── GND chung ─────────────── IN− / OUT− hai LM2596, ESP, màn, TB6612
-```
+
+- **GND chung** = P− của BMS. Mọi chân GND, IN−, OUT− đều nối về đây.
+- Cầu chì 3A sẽ lắp thêm giữa P+ và chân 1 công tắc.
+- 2 tụ 470 µF: một con ở 5V–GND sát TB6612, một con ở 3.3V–GND sát ESP.
+
+Các mục dưới ghi lại từng đoạn dây và cách kiểm tra.
 
 ## 2. Nguồn
 
