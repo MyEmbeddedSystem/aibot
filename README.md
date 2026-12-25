@@ -21,7 +21,7 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), 105 part, 
 |---|---|
 | Thanh, khung | 4 thanh 1×15, 4 thanh L 3×5, 4 thanh T 3×3, 1 khung 5×7, 1 khung 7×11 |
 | Trục, khớp | 12 trục 7L, 8 khớp vuông góc |
-| Chốt, bạc | 12 chốt 2L, 4 chốt 3L đầu lòi, 14 bạc 1L, 27 bạc ½L |
+| Chốt, bạc | 16 chốt 2L, 14 bạc 1L, 27 bạc ½L |
 
 **Khi lắp phải làm thêm:** siết 2 dây rút mỗi motor, giữ khay pin bằng băng gai hoặc dây rút, dán màn hình và các mạch bằng băng keo xốp 2 mặt có lót cách điện.
 
