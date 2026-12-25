@@ -43,6 +43,10 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), khoảng *
 
 > Sơ đồ theo plan, **chưa test trên mạch thật**. Đọc [`docs/WIRING.md`](docs/WIRING.md) trước khi cấp điện: có thứ tự bật nguồn và phần an toàn.
 
+![Sơ đồ nối dây màu](docs/images/wiring.svg)
+
+Bản chữ, cùng nội dung:
+
 ```text
 +----------------------+         +----------------+         +------------------+
 |     KHAY PIN 3S      |         |     BMS 3S     |         |  CÔNG TẮC KCD1   |

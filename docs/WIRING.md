@@ -5,6 +5,10 @@
 
 ## 1. Sơ đồ tổng thể
 
+![Sơ đồ nối dây màu](images/wiring.svg)
+
+Bản chữ, cùng nội dung:
+
 ```text
 +----------------------+         +----------------+         +------------------+
 |     KHAY PIN 3S      |         |     BMS 3S     |         |  CÔNG TẮC KCD1   |
