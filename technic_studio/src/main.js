@@ -13,7 +13,7 @@ import {
 import { PRESETS } from './presets.js';
 import { exportToMuJoCoXML } from './exporter.js';
 
-const STORAGE_KEY = 'technic_studio_scene_v2';
+const STORAGE_KEY = 'technic_studio_scene_v3';
 const DEG = Math.PI / 180;
 
 // ==================== APPLICATION STATE ====================
@@ -586,7 +586,11 @@ function updateUnhideButton() {
 
 function persistToLocalStorage() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
+    const payload = {
+      items: state.items,
+      ...(state.stepsMeta.length > 0 ? { steps: state.stepsMeta } : {}),
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
   } catch {
     // ignore
   }
@@ -1642,8 +1646,10 @@ try {
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     const parsed = JSON.parse(saved);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      restoreItems(parsed, false);
+    const items = Array.isArray(parsed) ? parsed : parsed?.items;
+    if (Array.isArray(items) && items.length > 0) {
+      state.stepsMeta = Array.isArray(parsed?.steps) ? parsed.steps : [];
+      restoreItems(items, false);
       fitCameraToModel();
       loadedFromStorage = true;
     }
@@ -1652,20 +1658,9 @@ try {
   // ignore
 }
 
-// Sync stepsMeta if restored model matches the starter preset
 if (!loadedFromStorage) {
-  loadPreset('ai_bot_2w');
-} else {
-  const aiPreset = PRESETS.find((p) => p.id === 'ai_bot_2w');
-  if (aiPreset && state.items.length === aiPreset.items.length) {
-    state.stepsMeta = [...aiPreset.steps];
-    // Backfill step tags if saved scene was saved before step tags existed
-    if (state.items.every((it) => it.step === undefined)) {
-      state.items.forEach((it, idx) => {
-        if (aiPreset.items[idx]?.step) it.step = aiPreset.items[idx].step;
-      });
-    }
-  }
+  presetSelect.value = 'empty';
+  loadPreset('empty');
 }
 
 requestRender(5);
