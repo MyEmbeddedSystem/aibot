@@ -13,13 +13,7 @@ Robot mini để bàn khung LEGO Technic, có màn hình trợ lý AI và tự c
 |---|---|---|
 | ![Bên hông](docs/images/robot-side.png) | ![Phía sau](docs/images/robot-rear.png) | ![Từ trên xuống](docs/images/robot-top.png) |
 
-Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), khoảng **92 × 103 × 129 mm**. Trong hình có vài món thế chỗ vì web chưa có part đúng:
-
-| Trong hình | Thật ra là |
-|---|---|
-| 2 mạch xanh sau màn hình | 2 LM2596 |
-| Mạch xanh dưới khay pin | BMS 3S |
-| Công tắc đỏ chữ nhật phía sau | KCD1 tròn, lỗ 20 mm |
+Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), khoảng **92 × 103 × 129 mm**. Công tắc phía sau cần một tấm nhựa khoét lỗ 20 mm để giữ (chưa vẽ trong hình).
 
 ## Linh kiện
 
