@@ -56,8 +56,9 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/). Bản gố
 
 - **[Chốt]** Dùng khay pin 3S, cell tháo thay được. Khay 3 cell thường khoảng 77 × 60 × 21 mm (đo khay thật để xác nhận), nặng khoảng 150 g cả pin.
 - Khe giữa 2 motor chỉ khoảng 21 mm và đã có bánh trước + trục → **pin không đặt thấp ở giữa được**. Đặt nằm trên frame 7×11 (88 × 56 mm), chỗ Li-Po cũ.
-- Mạch không đặt trên pin, để thay cell chỉ cần nhấc cell ra: 2 LM2596 trên kệ trước (frame 5×7, sau màn hình), ESP + TB6612 trên panel đứng phía trước khay, BMS trong lòng frame 7×11 dưới khay (lót cách điện hai mặt), công tắc quay ra sau xe, giữa 2 thanh 1×5 (khe 24 mm).
-- Model đã cập nhật 2026-12-25: 74 part, 92 × 103 × 129 mm (file `aibot-3s-khung-dai-v3.json`), dùng đúng part LM2596, BMS 3S, khay 3S và công tắc tròn. Frame đỡ pin dời ra trước 8 mm. Chưa gắn VL53L0X, MPU6050 và 2 tụ 470 µF. Loa, mic, LED ống đã bỏ khỏi model (Q2).
+- Mạch không đặt trên pin, để thay cell chỉ cần nhấc cell ra. LM2596 5V nằm dưới sàn pin; LM2596 3.3V, ESP và TB6612 trên kệ trước (khung 5×7, sau màn hình); BMS dán dưới đáy khay, trong lòng khung 7×11 (lót cách điện hai mặt); công tắc ở hông phải, trên tấm nhựa 2 mm bắt 3 ốc M3.
+- Model đã cập nhật 2026-12-25: 105 part, 92 × 99 × 129 mm (file `aibot-3s-khung-dai-v4.json`). Chưa gắn VL53L0X, MPU6050 và 2 tụ 470 µF. Loa, mic, LED ống đã bỏ khỏi model (Q2).
+- Kết cấu v4: 4 thanh L 3×5 chống xô khung, sàn pin trên 4 trụ T và 4 chốt, kệ trước trên 4 chốt. Đã kiểm tra bằng hình học: không chốt nào hở, không part nào lung lay hay đè nhau. **Chưa thử lực và độ rơ của nhựa thật.** Motor cần dây rút, khay pin cần băng gai hoặc dây rút.
 - Pin nặng và cao, khoảng cách trục chỉ 32 mm → dễ chúi/ngửa khi tăng tốc hoặc phanh gấp. **[Chốt]** Kéo dài khung: đổi 2 cặp beam dọc 1×11 thành 1×15 và dời bánh trước từ Z = 32 lên Z = 56 → **khoảng cách trục 56 mm**, xe dài thêm khoảng 30 mm, độ ngửa giảm từ 4.5° còn khoảng 2.6°.
 - Firmware tăng/giảm tốc từ từ (ramp), không đảo chiều đột ngột.
 

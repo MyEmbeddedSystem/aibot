@@ -13,7 +13,17 @@ Robot mini để bàn khung LEGO Technic, có màn hình trợ lý AI và tự c
 |---|---|---|
 | ![Bên hông](docs/images/robot-side.png) | ![Phía sau](docs/images/robot-rear.png) | ![Từ trên xuống](docs/images/robot-top.png) |
 
-Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), khoảng **92 × 103 × 129 mm**. Công tắc phía sau cần một tấm nhựa khoét lỗ 20 mm để giữ (chưa vẽ trong hình).
+Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), 105 part, khoảng **92 × 99 × 129 mm**. Công tắc ở hông phải, bắt vào tấm nhựa 2 mm khoét lỗ 20 mm (tự cắt hoặc in 3D) bằng 3 ốc M3.
+
+**LEGO cần có**
+
+| Nhóm | Số lượng |
+|---|---|
+| Thanh, khung | 4 thanh 1×15, 4 thanh L 3×5, 4 thanh T 3×3, 1 khung 5×7, 1 khung 7×11 |
+| Trục, khớp | 12 trục 7L, 8 khớp vuông góc |
+| Chốt, bạc | 12 chốt 2L, 4 chốt 3L đầu lòi, 14 bạc 1L, 27 bạc ½L |
+
+**Khi lắp phải làm thêm:** siết 2 dây rút mỗi motor, giữ khay pin bằng băng gai hoặc dây rút, dán màn hình và các mạch bằng băng keo xốp 2 mặt có lót cách điện.
 
 ## Linh kiện
 
