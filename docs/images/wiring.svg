@@ -1,1 +1,303 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1135" width="1600" height="1135" font-family="Arial, Helvetica, sans-serif"><rect width="1600" height="1135" fill="#fff"/><g fill="none" stroke-linejoin="round"><path d="M290 150 L400 150" stroke="#fff" stroke-width="10"/><path d="M290 150 L400 150" stroke="#d92626" stroke-width="4"/><path d="M290 190 L400 190" stroke="#fff" stroke-width="10"/><path d="M290 190 L400 190" stroke="#8a4fc4" stroke-width="4"/><path d="M290 230 L400 230" stroke="#fff" stroke-width="10"/><path d="M290 230 L400 230" stroke="#8a4fc4" stroke-width="4"/><path d="M290 270 L400 270" stroke="#fff" stroke-width="10"/><path d="M290 270 L400 270" stroke="#1d1f24" stroke-width="4"/><path d="M600 150 L740 150" stroke="#fff" stroke-width="10"/><path d="M600 150 L740 150" stroke="#d92626" stroke-width="4"/><path d="M910 150 L1050 150" stroke="#fff" stroke-width="10"/><path d="M910 150 L1050 150" stroke="#d92626" stroke-width="4"/><path d="M960 150 L960 350 L1050 350" stroke="#fff" stroke-width="10"/><path d="M960 150 L960 350 L1050 350" stroke="#d92626" stroke-width="4"/><path d="M1270 150 L1420 150 L1420 570 L180 570" stroke="#fff" stroke-width="10"/><path d="M1270 150 L1420 150 L1420 570 L180 570" stroke="#f07c12" stroke-width="4"/><path d="M1270 350 L1380 350 L1380 535 L480 535" stroke="#fff" stroke-width="10"/><path d="M1270 350 L1380 350 L1380 535 L480 535" stroke="#e3b505" stroke-width="4"/><path d="M120 500 L1330 500" stroke="#fff" stroke-width="10"/><path d="M120 500 L1330 500" stroke="#1d1f24" stroke-width="4"/><path d="M600 270 L660 270 L660 500" stroke="#fff" stroke-width="10"/><path d="M600 270 L660 270 L660 500" stroke="#1d1f24" stroke-width="4"/><path d="M1050 190 L1005 190 L1005 500" stroke="#fff" stroke-width="10"/><path d="M1050 190 L1005 190 L1005 500" stroke="#1d1f24" stroke-width="4"/><path d="M1050 390 L1005 390" stroke="#fff" stroke-width="10"/><path d="M1050 390 L1005 390" stroke="#1d1f24" stroke-width="4"/><path d="M1270 190 L1330 190 L1330 500" stroke="#fff" stroke-width="10"/><path d="M1270 190 L1330 190 L1330 500" stroke="#1d1f24" stroke-width="4"/><path d="M1270 390 L1330 390" stroke="#fff" stroke-width="10"/><path d="M1270 390 L1330 390" stroke="#1d1f24" stroke-width="4"/><path d="M985 350 L1025 350" stroke="#fff" stroke-width="10"/><path d="M985 350 L1025 350" stroke="#d92626" stroke-width="4"/><path d="M1300 350 L1360 350" stroke="#fff" stroke-width="10"/><path d="M1300 350 L1360 350" stroke="#e3b505" stroke-width="4"/><path d="M470 570 L470 690" stroke="#fff" stroke-width="10"/><path d="M470 570 L470 690" stroke="#f07c12" stroke-width="4"/><path d="M530 535 L530 690" stroke="#fff" stroke-width="10"/><path d="M530 535 L530 690" stroke="#e3b505" stroke-width="4"/><path d="M585 535 L585 690" stroke="#fff" stroke-width="10"/><path d="M585 535 L585 690" stroke="#e3b505" stroke-width="4"/><path d="M640 535 L640 690" stroke="#fff" stroke-width="10"/><path d="M640 535 L640 690" stroke="#e3b505" stroke-width="4"/><path d="M692 500 L692 690" stroke="#fff" stroke-width="10"/><path d="M692 500 L692 690" stroke="#1d1f24" stroke-width="4"/><path d="M720 800 L900 800" stroke="#fff" stroke-width="10"/><path d="M720 800 L900 800" stroke="#2468d6" stroke-width="4"/><path d="M1130 800 L1310 800" stroke="#fff" stroke-width="10"/><path d="M1130 800 L1310 800" stroke="#2468d6" stroke-width="4"/><path d="M720 845 L900 845" stroke="#fff" stroke-width="10"/><path d="M720 845 L900 845" stroke="#2468d6" stroke-width="4"/><path d="M1130 845 L1310 845" stroke="#fff" stroke-width="10"/><path d="M1130 845 L1310 845" stroke="#2468d6" stroke-width="4"/><path d="M720 890 L900 890" stroke="#fff" stroke-width="10"/><path d="M720 890 L900 890" stroke="#2468d6" stroke-width="4"/><path d="M1130 890 L1310 890" stroke="#fff" stroke-width="10"/><path d="M1130 890 L1310 890" stroke="#2468d6" stroke-width="4"/><path d="M720 935 L900 935" stroke="#fff" stroke-width="10"/><path d="M720 935 L900 935" stroke="#2468d6" stroke-width="4"/><path d="M1130 935 L1310 935" stroke="#fff" stroke-width="10"/><path d="M1130 935 L1310 935" stroke="#2468d6" stroke-width="4"/><path d="M720 980 L900 980" stroke="#fff" stroke-width="10"/><path d="M720 980 L900 980" stroke="#2468d6" stroke-width="4"/><path d="M1130 980 L1310 980" stroke="#fff" stroke-width="10"/><path d="M1130 980 L1310 980" stroke="#2468d6" stroke-width="4"/><path d="M960 535 L960 690" stroke="#fff" stroke-width="10"/><path d="M960 535 L960 690" stroke="#e3b505" stroke-width="4"/><path d="M1070 500 L1070 690" stroke="#fff" stroke-width="10"/><path d="M1070 500 L1070 690" stroke="#1d1f24" stroke-width="4"/><path d="M1340 535 L1340 630 L1370 630 L1370 690" stroke="#fff" stroke-width="10"/><path d="M1340 535 L1340 630 L1370 630 L1370 690" stroke="#e3b505" stroke-width="4"/><path d="M1290 500 L1290 605 L1480 605 L1480 690" stroke="#fff" stroke-width="10"/><path d="M1290 500 L1290 605 L1480 605 L1480 690" stroke="#1d1f24" stroke-width="4"/><path d="M1340 590 L1340 625" stroke="#fff" stroke-width="10"/><path d="M1340 590 L1340 625" stroke="#e3b505" stroke-width="4"/><path d="M270 795 L440 795" stroke="#fff" stroke-width="10"/><path d="M270 795 L440 795" stroke="#1f9254" stroke-width="4"/><path d="M270 855 L440 855" stroke="#fff" stroke-width="10"/><path d="M270 855 L440 855" stroke="#1f9254" stroke-width="4"/><path d="M270 930 L440 930" stroke="#fff" stroke-width="10"/><path d="M270 930 L440 930" stroke="#1f9254" stroke-width="4"/><path d="M270 990 L440 990" stroke="#fff" stroke-width="10"/><path d="M270 990 L440 990" stroke="#1f9254" stroke-width="4"/><path d="M180 570 L180 650" stroke="#fff" stroke-width="10"/><path d="M180 570 L180 650" stroke="#f07c12" stroke-width="4"/><path d="M250 500 L250 650" stroke="#fff" stroke-width="10"/><path d="M250 500 L250 650" stroke="#1d1f24" stroke-width="4"/><path d="M780 535 L780 650" stroke="#fff" stroke-width="10"/><path d="M780 535 L780 650" stroke="#e3b505" stroke-width="4"/><path d="M850 500 L850 650" stroke="#fff" stroke-width="10"/><path d="M850 500 L850 650" stroke="#1d1f24" stroke-width="4"/></g><circle cx="960" cy="150" r="6.5" fill="#d92626"/><circle cx="660" cy="500" r="6.5" fill="#1d1f24"/><circle cx="1005" cy="390" r="6.5" fill="#1d1f24"/><circle cx="1005" cy="500" r="6.5" fill="#1d1f24"/><circle cx="1330" cy="390" r="6.5" fill="#1d1f24"/><circle cx="1330" cy="500" r="6.5" fill="#1d1f24"/><circle cx="470" cy="570" r="6.5" fill="#f07c12"/><circle cx="530" cy="535" r="6.5" fill="#e3b505"/><circle cx="585" cy="535" r="6.5" fill="#e3b505"/><circle cx="640" cy="535" r="6.5" fill="#e3b505"/><circle cx="692" cy="500" r="6.5" fill="#1d1f24"/><circle cx="960" cy="535" r="6.5" fill="#e3b505"/><circle cx="1070" cy="500" r="6.5" fill="#1d1f24"/><circle cx="1340" cy="535" r="6.5" fill="#e3b505"/><circle cx="1290" cy="500" r="6.5" fill="#1d1f24"/><circle cx="180" cy="570" r="6.5" fill="#f07c12"/><circle cx="250" cy="500" r="6.5" fill="#1d1f24"/><circle cx="780" cy="535" r="6.5" fill="#e3b505"/><circle cx="850" cy="500" r="6.5" fill="#1d1f24"/><rect x="60" y="85" width="230" height="215" rx="10" fill="#e3effc" stroke="#5b6675" stroke-width="2"/><rect x="285" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="285" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="285" y="225" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="285" y="265" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="400" y="85" width="200" height="215" rx="10" fill="#e6f5ea" stroke="#5b6675" stroke-width="2"/><rect x="395" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="395" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="395" y="225" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="395" y="265" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="595" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="595" y="265" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="740" y="85" width="170" height="105" rx="10" fill="#eceef1" stroke="#5b6675" stroke-width="2"/><rect x="735" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="905" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1050" y="85" width="220" height="145" rx="10" fill="#dfe9ff" stroke="#5b6675" stroke-width="2"/><rect x="1045" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1265" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1045" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1265" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1050" y="285" width="220" height="145" rx="10" fill="#dfe9ff" stroke="#5b6675" stroke-width="2"/><rect x="1045" y="345" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1265" y="345" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1045" y="385" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1265" y="385" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="440" y="690" width="280" height="330" rx="10" fill="#fde8e8" stroke="#5b6675" stroke-width="2"/><rect x="465" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="525" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="580" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="635" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="687" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="900" y="690" width="230" height="330" rx="10" fill="#e4f4e6" stroke="#5b6675" stroke-width="2"/><rect x="1310" y="690" width="230" height="330" rx="10" fill="#e2f3f8" stroke="#5b6675" stroke-width="2"/><rect x="715" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="895" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1125" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1305" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="715" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="895" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1125" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1305" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="715" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="895" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1125" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1305" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="715" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="895" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1125" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1305" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="715" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="895" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1125" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1305" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="955" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1065" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1365" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="1475" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="60" y="770" width="210" height="110" rx="10" fill="#fff3c9" stroke="#5b6675" stroke-width="2"/><rect x="265" y="790" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="435" y="790" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="265" y="850" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="435" y="850" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="60" y="905" width="210" height="110" rx="10" fill="#fff3c9" stroke="#5b6675" stroke-width="2"/><rect x="265" y="925" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="435" y="925" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="265" y="985" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="435" y="985" width="10" height="10" fill="#c9a227" stroke="#6b5510"/><rect x="155" y="650" width="120" height="72" rx="10" fill="#f1ecf8" stroke="#5b6675" stroke-width="2"/><rect x="755" y="650" width="120" height="72" rx="10" fill="#f1ecf8" stroke="#5b6675" stroke-width="2"/><path d="M60 1068 h34" stroke="#d92626" stroke-width="6"/><path d="M272 1068 h34" stroke="#f07c12" stroke-width="6"/><path d="M484 1068 h34" stroke="#e3b505" stroke-width="6"/><path d="M696 1068 h34" stroke="#1d1f24" stroke-width="6"/><path d="M908 1068 h34" stroke="#2468d6" stroke-width="6"/><path d="M1120 1068 h34" stroke="#1f9254" stroke-width="6"/><path d="M1332 1068 h34" stroke="#8a4fc4" stroke-width="6"/><text x="60" y="48" font-size="28" text-anchor="start" fill="#1d1f24" font-weight="700">Sơ đồ nối dây AI Bot</text><text x="175.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">KHAY PIN 3S</text><text x="277" y="155" font-size="15" text-anchor="end" fill="#1d1f24">+  (~11.1V)</text><text x="277" y="195" font-size="15" text-anchor="end" fill="#1d1f24">giữa cell 2-3 (~7.4V)</text><text x="277" y="235" font-size="15" text-anchor="end" fill="#1d1f24">giữa cell 1-2 (~3.7V)</text><text x="277" y="275" font-size="15" text-anchor="end" fill="#1d1f24">−  (0V)</text><text x="500.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">BMS 3S</text><text x="413" y="155" font-size="15" text-anchor="start" fill="#1d1f24">B+</text><text x="413" y="195" font-size="15" text-anchor="start" fill="#1d1f24">B2</text><text x="413" y="235" font-size="15" text-anchor="start" fill="#1d1f24">B1</text><text x="413" y="275" font-size="15" text-anchor="start" fill="#1d1f24">B−</text><text x="587" y="155" font-size="15" text-anchor="end" fill="#1d1f24">P+</text><text x="587" y="275" font-size="15" text-anchor="end" fill="#1d1f24">P−</text><text x="825.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">CÔNG TẮC KCD1</text><text x="753" y="155" font-size="15" text-anchor="start" fill="#1d1f24">1</text><text x="897" y="155" font-size="15" text-anchor="end" fill="#1d1f24">2</text><text x="670" y="132" font-size="13" text-anchor="middle" fill="#a33">(cầu chì 3A</text><text x="670" y="176" font-size="13" text-anchor="middle" fill="#a33">lắp sau)</text><text x="1160.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">LM2596 #1</text><text x="1160.0" y="131" font-size="13" text-anchor="middle" fill="#525c69">chỉnh ra 5.0V TRƯỚC</text><text x="1063" y="155" font-size="15" text-anchor="start" fill="#1d1f24">IN+</text><text x="1257" y="155" font-size="15" text-anchor="end" fill="#1d1f24">OUT+</text><text x="1063" y="195" font-size="15" text-anchor="start" fill="#1d1f24">IN−</text><text x="1257" y="195" font-size="15" text-anchor="end" fill="#1d1f24">OUT−</text><text x="1160.0" y="311" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">LM2596 #2</text><text x="1160.0" y="331" font-size="13" text-anchor="middle" fill="#525c69">chỉnh ra 3.3V TRƯỚC</text><text x="1063" y="355" font-size="15" text-anchor="start" fill="#1d1f24">IN+</text><text x="1257" y="355" font-size="15" text-anchor="end" fill="#1d1f24">OUT+</text><text x="1063" y="395" font-size="15" text-anchor="start" fill="#1d1f24">IN−</text><text x="1257" y="395" font-size="15" text-anchor="end" fill="#1d1f24">OUT−</text><text x="925" y="215" font-size="15" text-anchor="middle" fill="#d92626" font-weight="700">12V</text><text x="120" y="490" font-size="15" text-anchor="start" fill="#1d1f24" font-weight="700">GND CHUNG (= P− của BMS)</text><text x="1372" y="455" font-size="15" text-anchor="end" fill="#8a6d00" font-weight="700">3.3V</text><text x="1432" y="300" font-size="15" text-anchor="start" fill="#f07c12" font-weight="700">5V</text><text x="580.0" y="742" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">TB6612FNG</text><text x="470" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">VM</text><text x="530" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">VCC</text><text x="585" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">PWMA</text><text x="640" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">PWMB</text><text x="692" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">GND</text><text x="1015.0" y="742" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">ESP-12S</text><text x="1015.0" y="762" font-size="13" text-anchor="middle" fill="#525c69">đế MakerLab.vn</text><text x="1425.0" y="742" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">MÀN TFT 2.0"</text><text x="1425.0" y="762" font-size="13" text-anchor="middle" fill="#525c69">GMT020-02-7P</text><text x="707" y="805" font-size="15" text-anchor="end" fill="#1d1f24">STBY</text><text x="913" y="805" font-size="15" text-anchor="start" fill="#1d1f24">IO5</text><text x="1117" y="805" font-size="15" text-anchor="end" fill="#1d1f24">IO14</text><text x="1323" y="805" font-size="15" text-anchor="start" fill="#1d1f24">SCL</text><text x="707" y="850" font-size="15" text-anchor="end" fill="#1d1f24">AIN1</text><text x="913" y="850" font-size="15" text-anchor="start" fill="#1d1f24">IO16</text><text x="1117" y="850" font-size="15" text-anchor="end" fill="#1d1f24">IO13</text><text x="1323" y="850" font-size="15" text-anchor="start" fill="#1d1f24">SDA</text><text x="707" y="895" font-size="15" text-anchor="end" fill="#1d1f24">AIN2</text><text x="913" y="895" font-size="15" text-anchor="start" fill="#1d1f24">IO2</text><text x="1117" y="895" font-size="15" text-anchor="end" fill="#1d1f24">IO0</text><text x="1323" y="895" font-size="15" text-anchor="start" fill="#1d1f24">DC</text><text x="707" y="940" font-size="15" text-anchor="end" fill="#1d1f24">BIN1</text><text x="913" y="940" font-size="15" text-anchor="start" fill="#1d1f24">IO4</text><text x="1117" y="940" font-size="15" text-anchor="end" fill="#1d1f24">IO15</text><text x="1323" y="940" font-size="15" text-anchor="start" fill="#1d1f24">CS</text><text x="707" y="985" font-size="15" text-anchor="end" fill="#1d1f24">BIN2</text><text x="913" y="985" font-size="15" text-anchor="start" fill="#1d1f24">IO12</text><text x="1117" y="985" font-size="15" text-anchor="end" fill="#1d1f24">RST</text><text x="1323" y="985" font-size="15" text-anchor="start" fill="#1d1f24">RST</text><text x="960" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">3V3</text><text x="1070" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">GND</text><text x="1370" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">VCC</text><text x="1480" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">GND</text><text x="165.0" y="818" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">MOTOR TRÁI</text><text x="165.0" y="838" font-size="13" text-anchor="middle" fill="#525c69">giảm tốc vàng TT</text><text x="257" y="800" font-size="15" text-anchor="end" fill="#1d1f24"></text><text x="453" y="800" font-size="15" text-anchor="start" fill="#1d1f24">AO1</text><text x="257" y="860" font-size="15" text-anchor="end" fill="#1d1f24"></text><text x="453" y="860" font-size="15" text-anchor="start" fill="#1d1f24">AO2</text><text x="165.0" y="953" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">MOTOR PHẢI</text><text x="165.0" y="973" font-size="13" text-anchor="middle" fill="#525c69">giảm tốc vàng TT</text><text x="257" y="935" font-size="15" text-anchor="end" fill="#1d1f24"></text><text x="453" y="935" font-size="15" text-anchor="start" fill="#1d1f24">BO1</text><text x="257" y="995" font-size="15" text-anchor="end" fill="#1d1f24"></text><text x="453" y="995" font-size="15" text-anchor="start" fill="#1d1f24">BO2</text><text x="215.0" y="692" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">470µF</text><text x="215.0" y="712" font-size="13" text-anchor="middle" fill="#525c69">≥16V, 5V</text><text x="168" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">+</text><text x="262" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">−</text><text x="815.0" y="692" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">470µF</text><text x="815.0" y="712" font-size="13" text-anchor="middle" fill="#525c69">≥16V, 3.3V</text><text x="768" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">+</text><text x="862" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">−</text><text x="104" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">12V (pin)</text><text x="316" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">5V (motor)</text><text x="528" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">3.3V (ESP, màn)</text><text x="740" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">GND</text><text x="952" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">tín hiệu</text><text x="1164" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">dây motor</text><text x="1376" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">dây cân bằng BMS</text><text x="60" y="1112" font-size="15" text-anchor="start" fill="#a33">Chấm tròn = có nối. Hai dây cắt nhau không có chấm = không nối.   Chưa đo đúng 5.0V và 3.3V thì chưa nối ESP, màn, TB6612.</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1135" width="1600" height="1135" font-family="Arial, Helvetica, sans-serif">
+<rect width="1600" height="1135" fill="#fff"/>
+<g fill="none" stroke-linejoin="round">
+<path d="M290 150 L400 150" stroke="#fff" stroke-width="10"/>
+<path d="M290 150 L400 150" stroke="#d92626" stroke-width="4"/>
+<path d="M290 190 L400 190" stroke="#fff" stroke-width="10"/>
+<path d="M290 190 L400 190" stroke="#8a4fc4" stroke-width="4"/>
+<path d="M290 230 L400 230" stroke="#fff" stroke-width="10"/>
+<path d="M290 230 L400 230" stroke="#8a4fc4" stroke-width="4"/>
+<path d="M290 270 L400 270" stroke="#fff" stroke-width="10"/>
+<path d="M290 270 L400 270" stroke="#1d1f24" stroke-width="4"/>
+<path d="M600 150 L740 150" stroke="#fff" stroke-width="10"/>
+<path d="M600 150 L740 150" stroke="#d92626" stroke-width="4"/>
+<path d="M910 150 L1050 150" stroke="#fff" stroke-width="10"/>
+<path d="M910 150 L1050 150" stroke="#d92626" stroke-width="4"/>
+<path d="M960 150 L960 350 L1050 350" stroke="#fff" stroke-width="10"/>
+<path d="M960 150 L960 350 L1050 350" stroke="#d92626" stroke-width="4"/>
+<path d="M1270 150 L1420 150 L1420 570 L120 570" stroke="#fff" stroke-width="10"/>
+<path d="M1270 150 L1420 150 L1420 570 L120 570" stroke="#f07c12" stroke-width="4"/>
+<path d="M1270 350 L1380 350 L1380 535 L480 535" stroke="#fff" stroke-width="10"/>
+<path d="M1270 350 L1380 350 L1380 535 L480 535" stroke="#e3b505" stroke-width="4"/>
+<path d="M120 500 L1330 500" stroke="#fff" stroke-width="10"/>
+<path d="M120 500 L1330 500" stroke="#1d1f24" stroke-width="4"/>
+<path d="M600 270 L660 270 L660 500" stroke="#fff" stroke-width="10"/>
+<path d="M600 270 L660 270 L660 500" stroke="#1d1f24" stroke-width="4"/>
+<path d="M1050 190 L1005 190 L1005 500" stroke="#fff" stroke-width="10"/>
+<path d="M1050 190 L1005 190 L1005 500" stroke="#1d1f24" stroke-width="4"/>
+<path d="M1050 390 L1005 390" stroke="#fff" stroke-width="10"/>
+<path d="M1050 390 L1005 390" stroke="#1d1f24" stroke-width="4"/>
+<path d="M1270 190 L1330 190 L1330 500" stroke="#fff" stroke-width="10"/>
+<path d="M1270 190 L1330 190 L1330 500" stroke="#1d1f24" stroke-width="4"/>
+<path d="M1270 390 L1330 390" stroke="#fff" stroke-width="10"/>
+<path d="M1270 390 L1330 390" stroke="#1d1f24" stroke-width="4"/>
+<path d="M985 350 L1025 350" stroke="#fff" stroke-width="10"/>
+<path d="M985 350 L1025 350" stroke="#d92626" stroke-width="4"/>
+<path d="M1300 350 L1360 350" stroke="#fff" stroke-width="10"/>
+<path d="M1300 350 L1360 350" stroke="#e3b505" stroke-width="4"/>
+<path d="M470 570 L470 690" stroke="#fff" stroke-width="10"/>
+<path d="M470 570 L470 690" stroke="#f07c12" stroke-width="4"/>
+<path d="M530 535 L530 690" stroke="#fff" stroke-width="10"/>
+<path d="M530 535 L530 690" stroke="#e3b505" stroke-width="4"/>
+<path d="M585 535 L585 690" stroke="#fff" stroke-width="10"/>
+<path d="M585 535 L585 690" stroke="#e3b505" stroke-width="4"/>
+<path d="M640 535 L640 690" stroke="#fff" stroke-width="10"/>
+<path d="M640 535 L640 690" stroke="#e3b505" stroke-width="4"/>
+<path d="M692 500 L692 690" stroke="#fff" stroke-width="10"/>
+<path d="M692 500 L692 690" stroke="#1d1f24" stroke-width="4"/>
+<path d="M720 800 L900 800" stroke="#fff" stroke-width="10"/>
+<path d="M720 800 L900 800" stroke="#2468d6" stroke-width="4"/>
+<path d="M1130 800 L1310 800" stroke="#fff" stroke-width="10"/>
+<path d="M1130 800 L1310 800" stroke="#2468d6" stroke-width="4"/>
+<path d="M720 845 L900 845" stroke="#fff" stroke-width="10"/>
+<path d="M720 845 L900 845" stroke="#2468d6" stroke-width="4"/>
+<path d="M1130 845 L1310 845" stroke="#fff" stroke-width="10"/>
+<path d="M1130 845 L1310 845" stroke="#2468d6" stroke-width="4"/>
+<path d="M720 890 L900 890" stroke="#fff" stroke-width="10"/>
+<path d="M720 890 L900 890" stroke="#2468d6" stroke-width="4"/>
+<path d="M1130 890 L1310 890" stroke="#fff" stroke-width="10"/>
+<path d="M1130 890 L1310 890" stroke="#2468d6" stroke-width="4"/>
+<path d="M720 935 L900 935" stroke="#fff" stroke-width="10"/>
+<path d="M720 935 L900 935" stroke="#2468d6" stroke-width="4"/>
+<path d="M1130 935 L1310 935" stroke="#fff" stroke-width="10"/>
+<path d="M1130 935 L1310 935" stroke="#2468d6" stroke-width="4"/>
+<path d="M720 980 L900 980" stroke="#fff" stroke-width="10"/>
+<path d="M720 980 L900 980" stroke="#2468d6" stroke-width="4"/>
+<path d="M1130 980 L1310 980" stroke="#fff" stroke-width="10"/>
+<path d="M1130 980 L1310 980" stroke="#2468d6" stroke-width="4"/>
+<path d="M960 535 L960 690" stroke="#fff" stroke-width="10"/>
+<path d="M960 535 L960 690" stroke="#e3b505" stroke-width="4"/>
+<path d="M1070 500 L1070 690" stroke="#fff" stroke-width="10"/>
+<path d="M1070 500 L1070 690" stroke="#1d1f24" stroke-width="4"/>
+<path d="M1340 535 L1340 630 L1370 630 L1370 690" stroke="#fff" stroke-width="10"/>
+<path d="M1340 535 L1340 630 L1370 630 L1370 690" stroke="#e3b505" stroke-width="4"/>
+<path d="M1290 500 L1290 605 L1480 605 L1480 690" stroke="#fff" stroke-width="10"/>
+<path d="M1290 500 L1290 605 L1480 605 L1480 690" stroke="#1d1f24" stroke-width="4"/>
+<path d="M1340 590 L1340 625" stroke="#fff" stroke-width="10"/>
+<path d="M1340 590 L1340 625" stroke="#e3b505" stroke-width="4"/>
+<path d="M270 795 L440 795" stroke="#fff" stroke-width="10"/>
+<path d="M270 795 L440 795" stroke="#1f9254" stroke-width="4"/>
+<path d="M270 855 L440 855" stroke="#fff" stroke-width="10"/>
+<path d="M270 855 L440 855" stroke="#1f9254" stroke-width="4"/>
+<path d="M270 930 L440 930" stroke="#fff" stroke-width="10"/>
+<path d="M270 930 L440 930" stroke="#1f9254" stroke-width="4"/>
+<path d="M270 990 L440 990" stroke="#fff" stroke-width="10"/>
+<path d="M270 990 L440 990" stroke="#1f9254" stroke-width="4"/>
+<path d="M780 535 L780 650" stroke="#fff" stroke-width="10"/>
+<path d="M780 535 L780 650" stroke="#e3b505" stroke-width="4"/>
+<path d="M850 500 L850 650" stroke="#fff" stroke-width="10"/>
+<path d="M850 500 L850 650" stroke="#1d1f24" stroke-width="4"/>
+<path d="M120 570 L120 650" stroke="#fff" stroke-width="10"/>
+<path d="M120 570 L120 650" stroke="#f07c12" stroke-width="4"/>
+<path d="M180 500 L180 650" stroke="#fff" stroke-width="10"/>
+<path d="M180 500 L180 650" stroke="#1d1f24" stroke-width="4"/>
+<path d="M280 570 L280 650" stroke="#fff" stroke-width="10"/>
+<path d="M280 570 L280 650" stroke="#f07c12" stroke-width="4"/>
+<path d="M340 500 L340 650" stroke="#fff" stroke-width="10"/>
+<path d="M340 500 L340 650" stroke="#1d1f24" stroke-width="4"/>
+</g>
+<circle cx="960" cy="150" r="6.5" fill="#d92626"/>
+<circle cx="660" cy="500" r="6.5" fill="#1d1f24"/>
+<circle cx="1005" cy="390" r="6.5" fill="#1d1f24"/>
+<circle cx="1005" cy="500" r="6.5" fill="#1d1f24"/>
+<circle cx="1330" cy="390" r="6.5" fill="#1d1f24"/>
+<circle cx="1330" cy="500" r="6.5" fill="#1d1f24"/>
+<circle cx="470" cy="570" r="6.5" fill="#f07c12"/>
+<circle cx="530" cy="535" r="6.5" fill="#e3b505"/>
+<circle cx="585" cy="535" r="6.5" fill="#e3b505"/>
+<circle cx="640" cy="535" r="6.5" fill="#e3b505"/>
+<circle cx="692" cy="500" r="6.5" fill="#1d1f24"/>
+<circle cx="960" cy="535" r="6.5" fill="#e3b505"/>
+<circle cx="1070" cy="500" r="6.5" fill="#1d1f24"/>
+<circle cx="1340" cy="535" r="6.5" fill="#e3b505"/>
+<circle cx="1290" cy="500" r="6.5" fill="#1d1f24"/>
+<circle cx="780" cy="535" r="6.5" fill="#e3b505"/>
+<circle cx="850" cy="500" r="6.5" fill="#1d1f24"/>
+<rect x="60" y="85" width="230" height="215" rx="10" fill="#e3effc" stroke="#5b6675" stroke-width="2"/>
+<rect x="285" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="285" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="285" y="225" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="285" y="265" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="400" y="85" width="200" height="215" rx="10" fill="#e6f5ea" stroke="#5b6675" stroke-width="2"/>
+<rect x="395" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="395" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="395" y="225" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="395" y="265" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="595" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="595" y="265" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="740" y="85" width="170" height="105" rx="10" fill="#eceef1" stroke="#5b6675" stroke-width="2"/>
+<rect x="735" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="905" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1050" y="85" width="220" height="145" rx="10" fill="#dfe9ff" stroke="#5b6675" stroke-width="2"/>
+<rect x="1045" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1265" y="145" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1045" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1265" y="185" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1050" y="285" width="220" height="145" rx="10" fill="#dfe9ff" stroke="#5b6675" stroke-width="2"/>
+<rect x="1045" y="345" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1265" y="345" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1045" y="385" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1265" y="385" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="440" y="690" width="280" height="330" rx="10" fill="#fde8e8" stroke="#5b6675" stroke-width="2"/>
+<rect x="465" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="525" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="580" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="635" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="687" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="900" y="690" width="230" height="330" rx="10" fill="#e4f4e6" stroke="#5b6675" stroke-width="2"/>
+<rect x="1310" y="690" width="230" height="330" rx="10" fill="#e2f3f8" stroke="#5b6675" stroke-width="2"/>
+<rect x="715" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="895" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1125" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1305" y="795" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="715" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="895" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1125" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1305" y="840" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="715" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="895" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1125" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1305" y="885" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="715" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="895" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1125" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1305" y="930" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="715" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="895" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1125" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1305" y="975" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="955" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1065" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1365" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="1475" y="685" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="60" y="770" width="210" height="110" rx="10" fill="#fff3c9" stroke="#5b6675" stroke-width="2"/>
+<rect x="265" y="790" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="435" y="790" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="265" y="850" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="435" y="850" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="60" y="905" width="210" height="110" rx="10" fill="#fff3c9" stroke="#5b6675" stroke-width="2"/>
+<rect x="265" y="925" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="435" y="925" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="265" y="985" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="435" y="985" width="10" height="10" fill="#c9a227" stroke="#6b5510"/>
+<rect x="755" y="650" width="120" height="72" rx="10" fill="#f1ecf8" stroke="#5b6675" stroke-width="2"/>
+<path d="M60 1068 h34" stroke="#d92626" stroke-width="6"/>
+<path d="M272 1068 h34" stroke="#f07c12" stroke-width="6"/>
+<path d="M484 1068 h34" stroke="#e3b505" stroke-width="6"/>
+<path d="M696 1068 h34" stroke="#1d1f24" stroke-width="6"/>
+<path d="M908 1068 h34" stroke="#2468d6" stroke-width="6"/>
+<path d="M1120 1068 h34" stroke="#1f9254" stroke-width="6"/>
+<path d="M1332 1068 h34" stroke="#8a4fc4" stroke-width="6"/>
+<text x="60" y="48" font-size="28" text-anchor="start" fill="#1d1f24" font-weight="700">Sơ đồ nối dây AI Bot</text>
+<text x="175.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">KHAY PIN 3S</text>
+<text x="277" y="155" font-size="15" text-anchor="end" fill="#1d1f24">+  (~11.1V)</text>
+<text x="277" y="195" font-size="15" text-anchor="end" fill="#1d1f24">giữa cell 2-3 (~7.4V)</text>
+<text x="277" y="235" font-size="15" text-anchor="end" fill="#1d1f24">giữa cell 1-2 (~3.7V)</text>
+<text x="277" y="275" font-size="15" text-anchor="end" fill="#1d1f24">−  (0V)</text>
+<text x="500.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">BMS 3S</text>
+<text x="413" y="155" font-size="15" text-anchor="start" fill="#1d1f24">B+</text>
+<text x="413" y="195" font-size="15" text-anchor="start" fill="#1d1f24">B2</text>
+<text x="413" y="235" font-size="15" text-anchor="start" fill="#1d1f24">B1</text>
+<text x="413" y="275" font-size="15" text-anchor="start" fill="#1d1f24">B−</text>
+<text x="587" y="155" font-size="15" text-anchor="end" fill="#1d1f24">P+</text>
+<text x="587" y="275" font-size="15" text-anchor="end" fill="#1d1f24">P−</text>
+<text x="825.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">CÔNG TẮC KCD1</text>
+<text x="753" y="155" font-size="15" text-anchor="start" fill="#1d1f24">1</text>
+<text x="897" y="155" font-size="15" text-anchor="end" fill="#1d1f24">2</text>
+<text x="670" y="132" font-size="13" text-anchor="middle" fill="#a33">(cầu chì 3A</text>
+<text x="670" y="176" font-size="13" text-anchor="middle" fill="#a33">lắp sau)</text>
+<text x="1160.0" y="111" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">LM2596 #1</text>
+<text x="1160.0" y="131" font-size="13" text-anchor="middle" fill="#525c69">chỉnh ra 5.0V TRƯỚC</text>
+<text x="1063" y="155" font-size="15" text-anchor="start" fill="#1d1f24">IN+</text>
+<text x="1257" y="155" font-size="15" text-anchor="end" fill="#1d1f24">OUT+</text>
+<text x="1063" y="195" font-size="15" text-anchor="start" fill="#1d1f24">IN−</text>
+<text x="1257" y="195" font-size="15" text-anchor="end" fill="#1d1f24">OUT−</text>
+<text x="1160.0" y="311" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">LM2596 #2</text>
+<text x="1160.0" y="331" font-size="13" text-anchor="middle" fill="#525c69">chỉnh ra 3.3V TRƯỚC</text>
+<text x="1063" y="355" font-size="15" text-anchor="start" fill="#1d1f24">IN+</text>
+<text x="1257" y="355" font-size="15" text-anchor="end" fill="#1d1f24">OUT+</text>
+<text x="1063" y="395" font-size="15" text-anchor="start" fill="#1d1f24">IN−</text>
+<text x="1257" y="395" font-size="15" text-anchor="end" fill="#1d1f24">OUT−</text>
+<text x="925" y="215" font-size="15" text-anchor="middle" fill="#d92626" font-weight="700">12V</text>
+<text x="120" y="490" font-size="15" text-anchor="start" fill="#1d1f24" font-weight="700">GND CHUNG (= P− của BMS)</text>
+<text x="1372" y="455" font-size="15" text-anchor="end" fill="#8a6d00" font-weight="700">3.3V</text>
+<text x="1432" y="300" font-size="15" text-anchor="start" fill="#f07c12" font-weight="700">5V</text>
+<text x="580.0" y="742" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">TB6612FNG</text>
+<text x="470" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">VM</text>
+<text x="530" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">VCC</text>
+<text x="585" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">PWMA</text>
+<text x="640" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">PWMB</text>
+<text x="692" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">GND</text>
+<text x="1015.0" y="742" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">ESP-12S</text>
+<text x="1015.0" y="762" font-size="13" text-anchor="middle" fill="#525c69">đế MakerLab.vn</text>
+<text x="1425.0" y="742" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">MÀN TFT 2.0"</text>
+<text x="1425.0" y="762" font-size="13" text-anchor="middle" fill="#525c69">GMT020-02-7P</text>
+<text x="707" y="805" font-size="15" text-anchor="end" fill="#1d1f24">STBY</text>
+<text x="913" y="805" font-size="15" text-anchor="start" fill="#1d1f24">IO5</text>
+<text x="1117" y="805" font-size="15" text-anchor="end" fill="#1d1f24">IO14</text>
+<text x="1323" y="805" font-size="15" text-anchor="start" fill="#1d1f24">SCL</text>
+<text x="707" y="850" font-size="15" text-anchor="end" fill="#1d1f24">AIN1</text>
+<text x="913" y="850" font-size="15" text-anchor="start" fill="#1d1f24">IO16</text>
+<text x="1117" y="850" font-size="15" text-anchor="end" fill="#1d1f24">IO13</text>
+<text x="1323" y="850" font-size="15" text-anchor="start" fill="#1d1f24">SDA</text>
+<text x="707" y="895" font-size="15" text-anchor="end" fill="#1d1f24">AIN2</text>
+<text x="913" y="895" font-size="15" text-anchor="start" fill="#1d1f24">IO2</text>
+<text x="1117" y="895" font-size="15" text-anchor="end" fill="#1d1f24">IO0</text>
+<text x="1323" y="895" font-size="15" text-anchor="start" fill="#1d1f24">DC</text>
+<text x="707" y="940" font-size="15" text-anchor="end" fill="#1d1f24">BIN1</text>
+<text x="913" y="940" font-size="15" text-anchor="start" fill="#1d1f24">IO15</text>
+<text x="1117" y="940" font-size="15" text-anchor="end" fill="#1d1f24">IO4</text>
+<text x="1323" y="940" font-size="15" text-anchor="start" fill="#1d1f24">CS</text>
+<text x="707" y="985" font-size="15" text-anchor="end" fill="#1d1f24">BIN2</text>
+<text x="913" y="985" font-size="15" text-anchor="start" fill="#1d1f24">IO12</text>
+<text x="1117" y="985" font-size="15" text-anchor="end" fill="#1d1f24">RST</text>
+<text x="1323" y="985" font-size="15" text-anchor="start" fill="#1d1f24">RST</text>
+<text x="960" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">3V3</text>
+<text x="1070" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">GND</text>
+<text x="1370" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">VCC</text>
+<text x="1480" y="713" font-size="13" text-anchor="middle" fill="#1d1f24">GND</text>
+<text x="165.0" y="818" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">MOTOR TRÁI</text>
+<text x="165.0" y="838" font-size="13" text-anchor="middle" fill="#525c69">giảm tốc vàng TT</text>
+<text x="257" y="800" font-size="15" text-anchor="end" fill="#1d1f24">
+</text>
+<text x="453" y="800" font-size="15" text-anchor="start" fill="#1d1f24">AO1</text>
+<text x="257" y="860" font-size="15" text-anchor="end" fill="#1d1f24">
+</text>
+<text x="453" y="860" font-size="15" text-anchor="start" fill="#1d1f24">AO2</text>
+<text x="165.0" y="953" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">MOTOR PHẢI</text>
+<text x="165.0" y="973" font-size="13" text-anchor="middle" fill="#525c69">giảm tốc vàng TT</text>
+<text x="257" y="935" font-size="15" text-anchor="end" fill="#1d1f24">
+</text>
+<text x="453" y="935" font-size="15" text-anchor="start" fill="#1d1f24">BO1</text>
+<text x="257" y="995" font-size="15" text-anchor="end" fill="#1d1f24">
+</text>
+<text x="453" y="995" font-size="15" text-anchor="start" fill="#1d1f24">BO2</text>
+<text x="815.0" y="692" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">100µF</text>
+<text x="815.0" y="712" font-size="13" text-anchor="middle" fill="#525c69">25V, ở 3.3V</text>
+<text x="768" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">+</text>
+<text x="862" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">−</text>
+<text x="104" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">12V (pin)</text>
+<text x="316" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">5V (motor)</text>
+<text x="528" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">3.3V (ESP, màn)</text>
+<text x="740" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">GND</text>
+<text x="952" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">tín hiệu</text>
+<text x="1164" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">dây motor</text>
+<text x="1376" y="1073" font-size="15" text-anchor="start" fill="#1d1f24">dây cân bằng BMS</text>
+<text x="60" y="1112" font-size="15" text-anchor="start" fill="#a33">Chấm tròn = có nối. Hai dây cắt nhau không có chấm = không nối.   Chưa đo đúng 5.0V và 3.3V thì chưa nối ESP, màn, TB6612.</text>
+<circle cx="120" cy="570" r="6.5" fill="#f07c12"/>
+<circle cx="180" cy="500" r="6.5" fill="#1d1f24"/>
+<rect x="90" y="650" width="120" height="72" rx="10" fill="#f1ecf8" stroke="#5b6675" stroke-width="2"/>
+<text x="150" y="692" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">100µF</text>
+<text x="150" y="712" font-size="13" text-anchor="middle" fill="#525c69">25V, ở 5V</text>
+<text x="103" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">+</text>
+<text x="197" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">−</text>
+<circle cx="280" cy="570" r="6.5" fill="#f07c12"/>
+<circle cx="340" cy="500" r="6.5" fill="#1d1f24"/>
+<rect x="250" y="650" width="120" height="72" rx="10" fill="#f1ecf8" stroke="#5b6675" stroke-width="2"/>
+<text x="310" y="692" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">100µF</text>
+<text x="310" y="712" font-size="13" text-anchor="middle" fill="#525c69">25V, ở 5V</text>
+<text x="263" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">+</text>
+<text x="357" y="672" font-size="17" text-anchor="middle" fill="#1d1f24" font-weight="700">−</text>
+<text x="230" y="750" font-size="13" text-anchor="middle" fill="#525c69">2 tụ song song, đặt sát VM – GND của TB6612</text>
+<text x="815" y="750" font-size="13" text-anchor="middle" fill="#525c69">1 tụ, đặt sát ESP</text>
+</svg>

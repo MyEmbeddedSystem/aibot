@@ -5,7 +5,7 @@ Robot mini để bàn khung LEGO Technic, có màn hình trợ lý AI và tự c
 - **ESP-12S** trên xe: màn hình, động cơ, cảm biến, nạp code và debug qua Wi-Fi.
 - **PC / laptop**: lấy AI response từ `agy cli` hoặc Codex, tính điều hướng, gửi lệnh xuống xe.
 
-> **Trạng thái:** đang lên plan, chưa có firmware. Làm trước: **màn hình + động cơ**.
+> **Trạng thái:** màn hình đã chạy trên mạch thật (mắt robot chớp, nạp code qua Wi-Fi). Tiếp theo: **động cơ**.
 
 ![Robot nhìn chéo từ phía trước](docs/images/robot-iso.png)
 
@@ -38,7 +38,7 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), 105 part, 
 | Hạ áp | 2 × LM2596 (5V và 3.3V) | Có |
 | Công tắc | KCD1 tròn, 2 chân, 6A | Đã chọn |
 | Khung | LEGO Technic, 2 bánh Ø65, 1 bánh Ø38 | – |
-| Tụ | 2 × 470 µF | Cần xác nhận |
+| Tụ | 3 × 100 µF 25V | Có |
 | Sạc | Bộ sạc rời cho 18650 | Cần xác nhận |
 | Bổ sung sau | Cầu chì 3A, trở 10 kΩ | Chưa có |
 | Cảm biến (làm sau) | VL53L0X, MPU6050 | – |
@@ -51,7 +51,7 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), 105 part, 
 
 ## Nối dây
 
-> Sơ đồ theo plan, **chưa test trên mạch thật**. Đọc [`docs/WIRING.md`](docs/WIRING.md) trước khi cấp điện: có thứ tự bật nguồn và phần an toàn.
+> Phần màn hình đã chạy trên mạch thật, phần động cơ **chưa test**. Đọc [`docs/WIRING.md`](docs/WIRING.md) trước khi cấp điện: có thứ tự bật nguồn và phần an toàn.
 
 ![Sơ đồ nối dây màu](docs/images/wiring.svg)
 
@@ -89,12 +89,12 @@ Bản chữ, cùng nội dung:
    | STBY <- IO5                 |<----| IO5  -> TB6612 STBY         |
    | AIN1 <- IO16                |<----| IO16 -> TB6612 AIN1         |
    | AIN2 <- IO2                 |<----| IO2  -> TB6612 AIN2         |
-   | BIN1 <- IO4                 |<----| IO4  -> TB6612 BIN1         |
+   | BIN1 <- IO15                |<----| IO15 -> TB6612 BIN1         |
    | BIN2 <- IO12                |<----| IO12 -> TB6612 BIN2         |
    | PWMA <- 3.3V                |     | IO14 -> màn SCL             |
    | PWMB <- 3.3V                |     | IO13 -> màn SDA             |
    | GND  <- GND chung           |     | IO0  -> màn DC              |
-   | AO1, AO2 -> motor trái      |     | IO15 -> màn CS              |
+   | AO1, AO2 -> motor trái      |     | IO4  -> màn CS              |
    | BO1, BO2 -> motor phải      |     | RST  -> màn RST             |
    +-----------------------------+     +-----------------------------+
           |               |                           |
@@ -108,7 +108,7 @@ Bản chữ, cùng nội dung:
                                        | SDA  <- IO13                |
                                        | RST  <- RST                 |
                                        | DC   <- IO0                 |
-                                       | CS   <- IO15                |
+                                       | CS   <- IO4                 |
                                        +-----------------------------+
 ```
 
@@ -119,8 +119,8 @@ GND của tất cả nối chung về **P−** của BMS. Cầu chì 3A sẽ l�
 ## Lộ trình
 
 - [x] Chọn linh kiện, bố trí khung, sơ đồ dây
-- [ ] Khung firmware: Wi-Fi, OTA
-- [ ] Màn hình: chữ, trạng thái, mắt
+- [x] Khung firmware: Wi-Fi, OTA
+- [ ] Màn hình: mắt robot (xong), chữ, trạng thái
 - [ ] Động cơ: tiến, lùi, quay, tự dừng khi mất lệnh
 - [ ] PC gửi AI response xuống màn hình
 - [ ] Cảm biến khoảng cách và góc quay
@@ -132,5 +132,6 @@ GND của tất cả nối chung về **P−** của BMS. Cầu chì 3A sẽ l�
 |---|---|
 | [`docs/SPEC.md`](docs/SPEC.md) | Yêu cầu chi tiết, giao thức PC ↔ ESP, các mốc, câu hỏi mở |
 | [`docs/WIRING.md`](docs/WIRING.md) | Nối dây từng chân, thứ tự bật nguồn lần đầu, an toàn |
+| [`firmware/`](firmware/) | Code ESP-12S (PlatformIO). Nạp qua Wi-Fi: `pio run -e ota -t upload`, sửa IP ở `platformio.ini` |
 
 `ai_rover_sim.py` và `front_steer_sim.py` là mô phỏng MuJoCo của thiết kế trước (N20 + servo), chưa cập nhật theo thiết kế này.

@@ -1,6 +1,6 @@
 # Hướng dẫn nối dây — giai đoạn màn hình + động cơ
 
-> Sơ đồ theo plan, **chưa test trên mạch thật**. Lý do chọn chân và phần chưa chốt: [SPEC.md](SPEC.md).
+> **Màn hình: đã chạy trên mạch thật** (2026-12-29). **Động cơ: chưa test.** Lý do chọn chân và phần chưa chốt: [SPEC.md](SPEC.md).
 > Giai đoạn này chưa gắn cảm biến, chưa có cầu chì và trở 10 kΩ.
 
 ## 1. Sơ đồ tổng thể
@@ -41,12 +41,12 @@ Bản chữ, cùng nội dung:
    | STBY <- IO5                 |<----| IO5  -> TB6612 STBY         |
    | AIN1 <- IO16                |<----| IO16 -> TB6612 AIN1         |
    | AIN2 <- IO2                 |<----| IO2  -> TB6612 AIN2         |
-   | BIN1 <- IO4                 |<----| IO4  -> TB6612 BIN1         |
+   | BIN1 <- IO15                |<----| IO15 -> TB6612 BIN1         |
    | BIN2 <- IO12                |<----| IO12 -> TB6612 BIN2         |
    | PWMA <- 3.3V                |     | IO14 -> màn SCL             |
    | PWMB <- 3.3V                |     | IO13 -> màn SDA             |
    | GND  <- GND chung           |     | IO0  -> màn DC              |
-   | AO1, AO2 -> motor trái      |     | IO15 -> màn CS              |
+   | AO1, AO2 -> motor trái      |     | IO4  -> màn CS              |
    | BO1, BO2 -> motor phải      |     | RST  -> màn RST             |
    +-----------------------------+     +-----------------------------+
           |               |                           |
@@ -60,13 +60,13 @@ Bản chữ, cùng nội dung:
                                        | SDA  <- IO13                |
                                        | RST  <- RST                 |
                                        | DC   <- IO0                 |
-                                       | CS   <- IO15                |
+                                       | CS   <- IO4                 |
                                        +-----------------------------+
 ```
 
 - **GND chung** = P− của BMS. Mọi chân GND, IN−, OUT− đều nối về đây.
 - Cầu chì 3A sẽ lắp thêm giữa P+ và chân 1 công tắc.
-- 2 tụ 470 µF: một con ở 5V–GND sát TB6612, một con ở 3.3V–GND sát ESP.
+- 3 tụ 100 µF 25V: 2 con song song ở 5V–GND sát TB6612, 1 con ở 3.3V–GND sát ESP.
 
 Các mục dưới ghi lại từng đoạn dây và cách kiểm tra.
 
@@ -94,7 +94,7 @@ Các mục dưới ghi lại từng đoạn dây và cách kiểm tra.
 | LM2596 #2 OUT+ (**3.3V**) | ESP `3V3`, màn VCC, TB6612 VCC |
 | OUT− của 2 LM2596 | GND chung |
 
-Tụ 470 µF (chân dài là dương): một con giữa 5V và GND sát TB6612, một con giữa 3.3V và GND sát ESP.
+Tụ 100 µF 25V (chân dài là dương): 2 con song song giữa 5V và GND sát TB6612, 1 con giữa 3.3V và GND sát ESP.
 
 ## 3. Màn hình GMT020-02-7P
 
@@ -106,9 +106,22 @@ Tụ 470 µF (chân dài là dương): một con giữa 5V và GND sát TB6612, 
 | SDA | IO13 |
 | RST | RST |
 | DC | IO0 |
-| CS | IO15 |
+| CS | IO4 |
 
 `SCL`/`SDA` ở đây là SPI, không phải I2C.
+
+- **Không nối CS vào IO15:** màn có trở kéo CS lên cao, còn IO15 phải ở mức thấp lúc boot. Khi thử nối, ESP không vào được mạng.
+- **Đừng nhấn nút IO0** khi đang chạy: chân này đang điều khiển DC của màn.
+- Firmware chạy SPI ở 1 MHz. Chưa thử tốc độ cao hơn với cách nối này.
+
+**Chỉ có đèn nền, không có hình:** đèn nền chỉ cho biết màn có điện. Kiểm tra lần lượt:
+
+1. Nạp bản dò: `pio run -e lcdprobe -t upload` (trong `firmware/`).
+2. Mở `http://<IP>/hold?level=0`, đo SCL, SDA, DC, CS **ngay trên chân màn**: cả 4 phải gần 0V. Chân nào vẫn khoảng 3.2V là dây hoặc mối hàn bị hở (màn tự kéo chân lên).
+3. Đo RST trên màn trong lúc nhấn giữ nút RST của đế: phải về 0V.
+4. Mở `http://<IP>/paint?color=f800`: màn phải đỏ kín sau khoảng 30 giây.
+
+Dòng `float IO0=1` ở trang chính **không** chứng tỏ IO0 đã nối tới màn, vì IO0 vốn có trở kéo lên ở phía ESP. Đọc thanh ghi ra `ff` cũng không có nghĩa là màn hỏng.
 
 ## 4. Động cơ (TB6612FNG)
 
@@ -119,9 +132,11 @@ Tụ 470 µF (chân dài là dương): một con giữa 5V và GND sát TB6612, 
 | GND (tất cả các chân) | GND chung |
 | STBY | IO5 |
 | AIN1 / AIN2 | IO16 / IO2 |
-| BIN1 / BIN2 | IO4 / IO12 |
+| BIN1 / BIN2 | IO15 / IO12 |
 | AO1 / AO2 | 2 dây motor trái |
 | BO1 / BO2 | 2 dây motor phải |
+
+IO15 phải ở mức thấp lúc boot. Đầu vào của TB6612 có trở kéo xuống nên dự kiến không cản boot, nhưng **chưa test**: làm đúng bước 5 của mục 5.
 
 Bánh quay ngược chiều mong muốn → đảo 2 dây của motor đó.
 
@@ -150,10 +165,15 @@ Làm từng bước, bước trước đúng mới sang bước sau. Tắt ngu�
 
 ## 7. Về sau, khi gắn cảm biến
 
-VL53L0X và MPU6050 dùng chung I2C: SDA = IO4, SCL = IO5, VCC = 3.3V. Khi đó phải dời dây động cơ, và **bắt buộc** có trở 10 kΩ từ STBY xuống GND:
+> Đề xuất, **chưa test**.
 
-| TB6612 | Hiện tại | Khi có cảm biến |
+VL53L0X và MPU6050 dùng chung I2C: SDA = IO4, SCL = IO5, VCC = 3.3V. Khi đó phải dời các dây sau, và **bắt buộc** có trở 10 kΩ từ STBY xuống GND:
+
+| Chân | Hiện tại | Khi có cảm biến |
 |---|---|---|
-| STBY | IO5 | IO12 + trở 10 kΩ xuống GND |
-| BIN1 | IO4 | TX0 (IO1) |
-| BIN2 | IO12 | RX0 (IO3) |
+| Màn CS | IO4 | GND (màn là thiết bị SPI duy nhất nên luôn chọn) |
+| TB6612 STBY | IO5 | IO12 + trở 10 kΩ xuống GND |
+| TB6612 BIN1 | IO15 | IO15 (giữ nguyên) |
+| TB6612 BIN2 | IO12 | RX0 (IO3) |
+
+RX0 dùng cho motor thì không nhận được Serial; debug và nạp code qua Wi-Fi.
