@@ -6,10 +6,12 @@
 #include <WiFiUdp.h>
 
 #include "script.h"
+#include "video.h"
 
 const uint16_t BEACON_PORT = 4210, MQTT_PORT = 1883;
 const char BEACON[] = "aibot-mqtt";
 const char *const TOPIC_SCRIPT = "aibot/script", *const TOPIC_STOP = "aibot/stop", *const TOPIC_SPI = "aibot/spi";
+const char *const TOPIC_MODE = "aibot/mode", *const TOPIC_DRIVE = "aibot/drive", *const TOPIC_IMAGE = "aibot/image";
 const char *const TOPIC_DONE = "aibot/done", *const TOPIC_ONLINE = "aibot/online", *const TOPIC_INFO = "aibot/info";
 
 WiFiUDP beacon;
@@ -19,13 +21,19 @@ IPAddress brokerIp;
 unsigned long beaconAt = 0, triedAt = 0;
 
 void onMqtt(char *topic, uint8_t *payload, unsigned int length) {
+  if (!strcmp(topic, TOPIC_IMAGE)) return drawImagePart(payload, length);
+  char text[16] = "";  // cho các lệnh ngắn
+  memcpy(text, payload, min(length, (unsigned int)sizeof(text) - 1));
   if (!strcmp(topic, TOPIC_STOP)) {
     stopScript();
   } else if (!strcmp(topic, TOPIC_SPI)) {
-    char text[12] = "";
-    memcpy(text, payload, min(length, (unsigned int)sizeof(text) - 1));
     spiHz = constrain(atol(text), 500000L, 20000000L);
     wakeDisplay();
+  } else if (!strcmp(topic, TOPIC_MODE)) {
+    setManual(!strcmp(text, "manual"));
+  } else if (!strcmp(topic, TOPIC_DRIVE)) {
+    int left, right;
+    if (manual && sscanf(text, "%d %d", &left, &right) == 2) steer(left, right);
   } else if (!strcmp(topic, TOPIC_SCRIPT)) {
     static Script next;  // quá lớn để đặt trên stack
     if (parseScript(payload, length, next)) queueScript(next);
@@ -34,6 +42,7 @@ void onMqtt(char *topic, uint8_t *payload, unsigned int length) {
 
 void beginLink() {
   beacon.begin(BEACON_PORT);
+  videoServer.begin();
   tcp.setTimeout(1500);
   mqtt.setBufferSize(1536);
   mqtt.setSocketTimeout(2);
@@ -58,8 +67,11 @@ void updateLink() {
   mqtt.subscribe(TOPIC_SCRIPT);
   mqtt.subscribe(TOPIC_STOP);
   mqtt.subscribe(TOPIC_SPI);
+  mqtt.subscribe(TOPIC_MODE);
+  mqtt.subscribe(TOPIC_DRIVE);
+  mqtt.subscribe(TOPIC_IMAGE);
   mqtt.publish(TOPIC_ONLINE, "1", true);
   const String info = "ip " + WiFi.localIP().toString() + ", chay " + millis() / 1000 + "s, reset: " +
-                      ESP.getResetReason() + ", heap " + ESP.getFreeHeap();
+                      ESP.getResetInfo() + ", heap " + ESP.getFreeHeap();
   mqtt.publish(TOPIC_INFO, info.c_str(), true);
 }

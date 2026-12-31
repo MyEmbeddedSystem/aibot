@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lái AI Bot</title>
+<style>
+  :root { --bg: #10151c; --panel: #1a222d; --line: #2d3947; --text: #e8eef5; --dim: #93a3b5; --on: #19d3e6; --stop: #e5484d }
+  * { box-sizing: border-box }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif }
+  main { max-width: 520px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 20px }
+  header { display: flex; justify-content: space-between; align-items: center }
+  h1 { font-size: 22px; margin: 0 }
+  #link { font-size: 14px; color: var(--dim) }
+  #link::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--stop) }
+  #link.on::before { background: #3ecf6b }
+  button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; cursor: pointer }
+  button:disabled { opacity: .4; cursor: default }
+  :focus-visible { outline: 2px solid var(--on); outline-offset: 2px }
+  .mode { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px }
+  .mode button { padding: 12px; border: 0; background: none }
+  .mode [aria-pressed=true] { background: var(--on); color: #04262b; font-weight: 600 }
+  .pad { display: grid; grid-template-columns: repeat(3, 84px); grid-auto-rows: 84px; gap: 10px; justify-content: center; touch-action: none; user-select: none }
+  .pad button { font-size: 24px; font-weight: 600; line-height: 1.1 }
+  .pad small { display: block; font-size: 12px; font-weight: 400; color: var(--dim) }
+  .pad .down { background: var(--on); color: #04262b }
+  .pad .down small { color: inherit }
+  label { display: grid; gap: 6px }
+  input { width: 100%; accent-color: var(--on) }
+  .faces { display: flex; flex-wrap: wrap; gap: 8px }
+  .faces button { padding: 7px 12px; font-size: 14px }
+  #drop { display: grid; gap: 10px; justify-items: center; padding: 18px; border: 2px dashed var(--line); color: var(--dim) }
+  #drop.over { border-color: var(--on); color: var(--text) }
+  #preview { width: 200px; border-radius: 6px }
+  .video { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 10px }
+  .video button { padding: 12px }
+  .video p { margin: 0; color: var(--dim); font-size: 14px }
+  #source { width: 100%; border-radius: 6px; cursor: crosshair; touch-action: none }
+  select { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px }
+  #stop { padding: 14px; background: var(--stop); border-color: var(--stop); color: #fff; font-weight: 600 }
+  #note { min-height: 24px; margin: 0; color: var(--dim); text-align: center }
+  [hidden] { display: none !important }
+</style>
+<main>
+  <header><h1>AI Bot</h1><span id="link">Đang tìm robot</span></header>
+  <div class="mode" role="group" aria-label="Chế độ">
+    <button data-mode="manual">Tự lái</button><button data-mode="script">Kịch bản</button>
+  </div>
+  <p id="note" role="status"></p>
+  <section id="manual" style="display:grid;gap:20px">
+    <div class="pad">
+      <span></span><button data-key="w">W<small>tới</small></button><span></span>
+      <button data-key="a">A<small>trái</small></button><button data-key="s">S<small>lui</small></button><button data-key="d">D<small>phải</small></button>
+    </div>
+    <label><span>Tốc độ <b id="speedText"></b></span><input id="speed" type="range" min="10" max="100" step="5" value="40"></label>
+    <div class="faces" id="faces"></div>
+    <button id="drop"><canvas id="preview" width="320" height="240" hidden></canvas><span id="dropText">Dán ảnh (Ctrl+V), kéo thả vào trang, hoặc bấm để chọn file</span></button>
+    <input id="file" type="file" accept="image/*" hidden>
+    <div class="video">
+      <button id="cast">Chiếu tab / cửa sổ lên robot</button>
+      <canvas id="source" width="480" height="270" hidden></canvas>
+      <p id="castText">Chọn tab YouTube đang phát. Kéo chuột trên hình để chọn vùng chiếu.</p>
+      <label><span>Cỡ hình</span><select id="size"><option value="160x120">Nhỏ, mượt nhất</option><option value="224x168">Vừa</option><option value="320x240">Đầy màn, chậm nhất</option></select></label>
+      <label><span>Tốc độ màn <b id="hzText"></b>. Tăng dần, thấy rác hoặc sai màu thì lùi lại một nấc</span><input id="hz" type="range" min="0" max="6" step="1" value="0"></label>
+    </div>
+  </section>
+  <button id="stop">DỪNG (phím cách)</button>
+</main>
+<script>
+const $ = (id) => document.getElementById(id)
+const FACES = { neutral: 'Bình thường', happy: 'Vui', laugh: 'Cười', silly: 'Ngố', cheeky: 'Ranh mãnh', squint: 'Nheo mắt', dizzy: 'Chóng mặt', surprised: 'Ngạc nhiên', angry: 'Giận', sad: 'Buồn', sleepy: 'Buồn ngủ', love: 'Tim' }
+const TURN = 0.2 // vừa chạy vừa rẽ: bánh phía trong chạy chậm còn chừng này
+let mode = '', online = false, serverOk = true, changing = false
+const held = new Set()
+
+async function post(path, body = {}) {
+  const res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+  if (!res.ok) throw new Error((await res.json()).error)
+}
+
+function wheels() {
+  const go = held.has('w') - held.has('s'), turn = held.has('d') - held.has('a'), v = Number($('speed').value)
+  if (!go) return [turn * v, -turn * v]
+  return [go * v * (turn < 0 ? TURN : 1), go * v * (turn > 0 ? TURN : 1)].map(Math.round)
+}
+
+// Gửi lần lượt từng lệnh để lệnh cũ không tới sau lệnh dừng. Robot tự dừng nếu quá 0,4 giây không nhận được gì
+let sending = false, wasMoving = false
+async function drive() {
+  if (sending) return
+  sending = true
+  while (mode === 'manual' && (held.size || wasMoving)) {
+    const [left, right] = wheels()
+    wasMoving = left !== 0 || right !== 0
+    try { await post('/drive', { left, right }) } catch { break }
+    if (!wasMoving && !held.size) break
+    await new Promise((r) => { wake = r; setTimeout(r, 100) })
+  }
+  wasMoving = false
+  sending = false
+}
+let wake = () => {}
+
+function setKey(key, down) {
+  if (down === held.has(key) || (down && (mode !== 'manual' || !online))) return
+  down ? held.add(key) : held.delete(key)
+  document.querySelector(`[data-key=${key}]`).classList.toggle('down', down)
+  wake()
+  drive()
+}
+const releaseAll = () => [...held].forEach((key) => setKey(key, false))
+
+const stop = () => { releaseAll(); post('/stop').catch(() => {}) }
+const CODES = { KeyW: 'w', KeyA: 'a', KeyS: 's', KeyD: 'd', ArrowUp: 'w', ArrowLeft: 'a', ArrowDown: 's', ArrowRight: 'd' }
+addEventListener('keydown', (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) stop() }
+  if (CODES[e.code] && !(e.target.matches('input, select') && e.code.startsWith('Arrow'))) { e.preventDefault(); if (!e.repeat) setKey(CODES[e.code], true) }
+})
+addEventListener('keyup', (e) => {
+  if (e.code === 'Space') e.preventDefault() // không bấm lại nút đang được chọn
+  if (CODES[e.code]) setKey(CODES[e.code], false)
+})
+addEventListener('blur', releaseAll)
+document.addEventListener('visibilitychange', () => document.hidden && releaseAll())
+document.querySelectorAll('[data-key]').forEach((b) => {
+  b.onpointerdown = (e) => { b.setPointerCapture(e.pointerId); setKey(b.dataset.key, true) }
+  b.onpointerup = b.onpointercancel = () => setKey(b.dataset.key, false)
+})
+
+for (const [face, name] of Object.entries(FACES)) {
+  const b = document.createElement('button')
+  b.textContent = name
+  b.onclick = () => post('/face', { face }).catch((e) => ($('note').textContent = e.message))
+  $('faces').append(b)
+}
+// Cắt giữa ảnh cho vừa 320x240 rồi đổi sang RGB565
+let sendingImage = false
+async function sendImage(file) {
+  if (sendingImage) return
+  sendingImage = true
+  const say = (text) => ($('dropText').textContent = text)
+  try {
+    if (!file?.type.startsWith('image/')) throw new Error('đây không phải ảnh')
+    if (mode !== 'manual') throw new Error('chuyển sang Tự lái trước')
+    say('Đang gửi...')
+    const bitmap = await createImageBitmap(file)
+    const canvas = $('preview'), ctx = canvas.getContext('2d', { willReadFrequently: true })
+    const scale = Math.max(320 / bitmap.width, 240 / bitmap.height), w = bitmap.width * scale, h = bitmap.height * scale
+    ctx.fillRect(0, 0, 320, 240)
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(bitmap, (320 - w) / 2, (240 - h) / 2, w, h)
+    canvas.hidden = false
+    const { data } = ctx.getImageData(0, 0, 320, 240), out = new DataView(new ArrayBuffer(320 * 240 * 2))
+    for (let i = 0; i < 320 * 240; i++) out.setUint16(i * 2, (data[i * 4] >> 3) << 11 | (data[i * 4 + 1] >> 2) << 5 | data[i * 4 + 2] >> 3, true)
+    const res = await fetch('/image', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: out.buffer })
+    if (!res.ok) throw new Error((await res.json()).error)
+    say('Đã gửi. Dán hoặc kéo ảnh khác vào để đổi')
+  } catch (e) {
+    say('Không gửi được: ' + e.message)
+    $('note').textContent = 'Không gửi được ảnh: ' + e.message
+  } finally {
+    sendingImage = false
+  }
+}
+$('drop').onclick = () => $('file').click()
+$('file').onchange = () => { if ($('file').files[0]) sendImage($('file').files[0]); $('file').value = '' }
+addEventListener('paste', (e) => {
+  const file = [...e.clipboardData.files].find((f) => f.type.startsWith('image/'))
+  if (file) sendImage(file)
+  else $('dropText').textContent = 'Trong bộ nhớ tạm không có ảnh. Copy chính tấm ảnh, không phải đường link'
+})
+// Nhận ở cả trang, để thả trượt ra ngoài khung thì trình duyệt không mở ảnh thay cho trang lái
+addEventListener('dragover', (e) => { e.preventDefault(); $('drop').classList.add('over') })
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) $('drop').classList.remove('over') })
+addEventListener('drop', (e) => {
+  e.preventDefault()
+  $('drop').classList.remove('over')
+  if (e.dataTransfer.files[0]) sendImage(e.dataTransfer.files[0])
+  else $('dropText').textContent = 'Không nhận được file. Hãy copy ảnh rồi dán bằng Ctrl+V'
+})
+
+// ---- Chiếu video: chỉ gửi những ô 16x8 đã đổi, ưu tiên ô đổi nhiều và ô lâu chưa vẽ ----
+const TILE_W = 16, TILE_H = 8, FRAME_MS = 110, CHANGED = 5
+const HZ = [1, 2, 4, 6, 8, 12, 16]
+let cast = null // { track, crop: {x,y,w,h} theo tỉ lệ 0-1 hoặc null }
+
+function pickTiles(rgba, w, h, state, budget) {
+  const cols = w / TILE_W, rows = h / TILE_H, list = []
+  for (let ty = 0; ty < rows; ty++) for (let tx = 0; tx < cols; tx++) {
+    const n = ty * cols + tx
+    let diff = 0
+    for (let y = ty * TILE_H; y < (ty + 1) * TILE_H; y++) for (let x = tx * TILE_W; x < (tx + 1) * TILE_W; x++) {
+      const i = (y * w + x) * 4
+      diff += Math.abs(rgba[i] - state.sent[i]) + Math.abs(rgba[i + 1] - state.sent[i + 1]) + Math.abs(rgba[i + 2] - state.sent[i + 2])
+    }
+    diff /= TILE_W * TILE_H * 3
+    const age = ++state.age[n]
+    // Ô đứng yên vẫn vẽ lại sau một lúc để xoá vết nhiễu
+    if (diff > CHANGED || age > 150) list.push({ n, tx, ty, score: diff * (1 + age / 4) + (age > 150 ? 3 : 0) })
+  }
+  return list.sort((a, b) => b.score - a.score).slice(0, budget).sort((a, b) => a.n - b.n)
+}
+
+function packTiles(tiles, rgba, w, h, state, clear) {
+  const out = new Uint8Array((clear ? 2 : 0) + tiles.length * 258)
+  let o = 0
+  if (clear) { out[o++] = 254; out[o++] = 0 }
+  const left = (320 - w) / 2 / TILE_W, top = Math.floor((240 - h) / 2 / TILE_H)
+  for (const { n, tx, ty } of tiles) {
+    state.age[n] = 0
+    out[o++] = left + tx
+    out[o++] = top + ty
+    for (let y = ty * TILE_H; y < (ty + 1) * TILE_H; y++) for (let x = tx * TILE_W; x < (tx + 1) * TILE_W; x++) {
+      const i = (y * w + x) * 4, r = rgba[i], g = rgba[i + 1], b = rgba[i + 2]
+      state.sent[i] = r; state.sent[i + 1] = g; state.sent[i + 2] = b
+      out[o++] = (r & 0xf8) | g >> 5
+      out[o++] = (g & 0x1c) << 3 | b >> 3
+    }
+  }
+  return out
+}
+
+// Vùng chiếu tính theo điểm ảnh của nguồn, luôn tỉ lệ 4:3
+function cropOf(width, height) {
+  const c = cast.crop ?? { x: 0, y: 0, w: 1, h: 1 }
+  let w = c.w * width, h = c.h * height
+  const cx = (c.x + c.w / 2) * width, cy = (c.y + c.h / 2) * height
+  if (w / h > 4 / 3) w = h * 4 / 3
+  else h = w * 3 / 4
+  return { x: cx - w / 2, y: cy - h / 2, w, h }
+}
+
+function showSource(frame, crop) {
+  const canvas = $('source'), ctx = canvas.getContext('2d')
+  const height = Math.round(480 * frame.displayHeight / frame.displayWidth)
+  if (canvas.height !== height) canvas.height = height
+  ctx.drawImage(frame, 0, 0, 480, height)
+  const k = 480 / frame.displayWidth
+  ctx.strokeStyle = '#19d3e6'
+  ctx.lineWidth = 3
+  ctx.strokeRect(crop.x * k, crop.y * k, crop.w * k, crop.h * k)
+}
+
+async function startCast() {
+  const stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: false })
+  const track = stream.getVideoTracks()[0]
+  cast = { track, crop: null }
+  track.onended = stopCast
+  $('cast').textContent = 'Ngừng chiếu'
+  $('source').hidden = false
+  // Đọc thẳng từng khung thay vì hẹn giờ, để trang này bị che khuất vẫn chạy
+  const reader = new MediaStreamTrackProcessor({ track, maxBufferSize: 1 }).readable.getReader()
+  const canvas = new OffscreenCanvas(1, 1), ctx = canvas.getContext('2d', { willReadFrequently: true })
+  let state = null, size = '', perTile = 2.5, busy = false, frames = 0, since = performance.now(), shownAt = 0
+  const me = cast
+  while (cast === me) {
+    const { value: frame, done } = await reader.read()
+    if (done) break
+    const crop = cropOf(frame.displayWidth, frame.displayHeight)
+    if (performance.now() - shownAt > 150) { shownAt = performance.now(); showSource(frame, crop) }
+    if (busy || mode !== 'manual') { frame.close(); continue }
+    const clear = size !== $('size').value
+    if (clear) {
+      size = $('size').value
+      ;[canvas.width, canvas.height] = size.split('x').map(Number)
+      state = { sent: new Int16Array(canvas.width * canvas.height * 4).fill(-255), age: new Uint16Array(canvas.width * canvas.height / 128) }
+    }
+    const { width: w, height: h } = canvas
+    ctx.drawImage(frame, crop.x, crop.y, crop.w, crop.h, 0, 0, w, h)
+    frame.close()
+    const { data } = ctx.getImageData(0, 0, w, h)
+    const tiles = pickTiles(data, w, h, state, Math.max(12, Math.floor(FRAME_MS / perTile)))
+    if (!tiles.length) continue
+    busy = true
+    const startedAt = performance.now()
+    fetch('/video', { method: 'POST', headers: { 'content-type': 'application/octet-stream' }, body: packTiles(tiles, data, w, h, state, clear) })
+      .then(async (res) => {
+        if (!res.ok) throw new Error((await res.json()).error)
+        if (!clear) perTile = perTile * 0.8 + (performance.now() - startedAt) / tiles.length * 0.2
+        frames++
+        if (performance.now() - since > 1000) {
+          $('castText').textContent = `${(frames * 1000 / (performance.now() - since)).toFixed(1)} khung/giây. Kéo chuột trên hình để chọn vùng, bấm đúp để lấy hết.`
+          frames = 0
+          since = performance.now()
+        }
+      })
+      .catch(async (e) => {
+        $('castText').textContent = 'Lỗi chiếu: ' + e.message
+        size = '' // vẽ lại từ đầu khi nối lại được
+        await new Promise((r) => setTimeout(r, 1000))
+      })
+      .finally(() => (busy = false))
+  }
+}
+
+function stopCast() {
+  if (!cast) return
+  cast.track.stop()
+  cast = null
+  $('cast').textContent = 'Chiếu tab / cửa sổ lên robot'
+  $('source').hidden = true
+  $('castText').textContent = 'Đã ngừng chiếu'
+  post('/face', { face: 'neutral' }).catch(() => {})
+}
+$('cast').onclick = () => cast ? stopCast() : startCast().catch((e) => { stopCast(); $('castText').textContent = 'Không chiếu được: ' + e.message })
+
+let dragFrom = null
+const spot = (e) => { const r = $('source').getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height].map((v) => Math.min(1, Math.max(0, v))) }
+$('source').onpointerdown = (e) => { dragFrom = spot(e); $('source').setPointerCapture(e.pointerId) }
+$('source').onpointermove = (e) => {
+  if (!dragFrom || !cast) return
+  const [x, y] = spot(e), w = Math.abs(x - dragFrom[0]), h = Math.abs(y - dragFrom[1])
+  if (w > 0.05 && h > 0.05) cast.crop = { x: Math.min(x, dragFrom[0]), y: Math.min(y, dragFrom[1]), w, h }
+}
+$('source').onpointerup = $('source').onpointercancel = () => (dragFrom = null)
+$('source').ondblclick = () => cast && (cast.crop = null)
+
+const showHz = () => ($('hzText').textContent = HZ[$('hz').value] + ' MHz')
+$('hz').oninput = showHz
+$('hz').onchange = () => post('/screen', { hz: HZ[$('hz').value] * 1e6 }).catch((e) => ($('castText').textContent = e.message))
+showHz()
+
+$('stop').onclick = stop
+$('speed').oninput = () => ($('speedText').textContent = $('speed').value + '%')
+$('speed').oninput()
+
+document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = async () => {
+  releaseAll()
+  changing = true
+  let error = ''
+  try { await post('/mode', { mode: b.dataset.mode }) } catch (e) { error = e.message }
+  changing = false
+  await refresh()
+  if (error) $('note').textContent = error
+}))
+
+async function refresh() {
+  if (changing) return
+  let state = { online: false, mode, showing: false, note: 'Mất kết nối server. Chạy lại "npm start" trong brain/' }
+  serverOk = true
+  try { state = await (await fetch('/state')).json() } catch { serverOk = false }
+  mode = state.mode
+  if (state.screenHz && document.activeElement !== $('hz')) { $('hz').value = Math.max(0, HZ.indexOf(state.screenHz / 1e6)); showHz() }
+  online = state.online
+  if (mode !== 'manual' || !online) releaseAll()
+  $('link').className = online ? 'on' : ''
+  $('link').textContent = online ? 'Robot đã kết nối' : 'Chưa thấy robot'
+  $('manual').hidden = mode !== 'manual'
+  document.querySelectorAll('[data-mode]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.mode === mode); b.disabled = !serverOk })
+  document.querySelectorAll('#manual button').forEach((b) => (b.disabled = !online))
+  $('note').textContent = state.note || (mode === 'manual' ? 'Giữ phím W A S D để lái, thả ra là dừng' : state.showing ? 'Robot đang tự diễn. Bấm "Tự lái" để giành lại quyền lái' : 'Đang chờ kịch bản. Bấm "Kịch bản" để robot tự diễn')
+}
+refresh()
+setInterval(refresh, 1000)
+</script>
+</html>

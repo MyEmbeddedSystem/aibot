@@ -1,0 +1,46 @@
+[
+  [
+    [{"face":"squint","ms":1300},{"face":"left","ms":800},{"face":"right","ms":800},{"face":"silly","ms":2000}],
+    [{"face":"left","move":"spin_left","amount":2,"ms":2800},{"face":"dizzy","ms":2100}],
+    [{"screen":"text","text":"Ủa đuôi đâu?","ms":1800},{"face":"right","move":"spin_right","amount":2,"ms":3000}],
+    [{"face":"dizzy","ms":2000},{"face":"laugh","ms":2700}]
+  ],
+  [
+    [{"face":"up","ms":900},{"face":"left","ms":800},{"face":"squint","move":"turn_left","ms":2200}],
+    [{"screen":"text","text":"Ruồi! Bắt nè!","ms":1500},{"face":"cheeky","move":"zigzag","ms":3500}],
+    [{"screen":"text","text":"Hụt rồi :P","ms":1500},{"face":"laugh","move":"wiggle","ms":3400}]
+  ],
+  [
+    [{"screen":"snake","ms":5000}],
+    [{"screen":"snake","ms":5000}],
+    [{"screen":"snake","ms":5000}],
+    [{"face":"laugh","move":"dance","ms":4800}]
+  ],
+  [
+    [{"screen":"text","text":"Quay số trúng thưởng","ms":2000},{"face":"happy","ms":2800}],
+    [{"face":"cheeky","move":"spin_left","amount":3,"ms":3500},{"face":"dizzy","ms":1400}],
+    [{"screen":"text","text":"Trúng... cái nịt!","ms":2300},{"face":"laugh","ms":2500}]
+  ],
+  [
+    [{"screen":"text","text":"Giờ tập thể dục","ms":2200},{"face":"happy","blink":2,"ms":2500}],
+    [{"face":"left","move":"turn_left","ms":2300},{"face":"right","move":"turn_right","ms":2300}],
+    [{"face":"up","move":"nudge_forward","ms":2300},{"face":"happy","move":"nudge_back","ms":2300}],
+    [{"screen":"text","text":"Mệt xỉu...","ms":1700},{"face":"sleepy","ms":3000}]
+  ],
+  [
+    [{"screen":"text","text":"Ai chọc tui?","ms":1700},{"face":"squint","ms":1300},{"face":"cheeky","ms":1700}],
+    [{"face":"cheeky","move":"circle_left","ms":3500},{"face":"laugh","ms":1300}],
+    [{"face":"angry","move":"shake","ms":4800}],
+    [{"face":"silly","ms":1800},{"face":"happy","wink":true,"ms":2800}]
+  ],
+  [
+    [{"screen":"stars","ms":5000}],
+    [{"screen":"text","text":"Phi thuyền hạ cánh","ms":2000},{"face":"happy","move":"spin_right","ms":2700}],
+    [{"face":"dizzy","ms":2200},{"face":"laugh","ms":2500}]
+  ],
+  [
+    [{"screen":"pong","ms":5000}],
+    [{"screen":"pong","ms":5000}],
+    [{"face":"silly","ms":1300},{"face":"laugh","move":"circle_right","ms":3500}]
+  ]
+]

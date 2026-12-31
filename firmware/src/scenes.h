@@ -2,7 +2,7 @@
 #pragma once
 #include "face.h"
 
-enum Scene { EYES, TEXT, PONG, SNAKE, STARS, SCENE_COUNT };
+enum Scene { EYES, TEXT, PONG, SNAKE, STARS, IMAGE };  // IMAGE không gọi được từ kịch bản
 const char *const SCENE_NAMES[] = {"eyes", "text", "pong", "snake", "stars"};
 Scene scene = EYES;
 unsigned long frameAt = 0;
@@ -249,10 +249,15 @@ void leaveStars() {
   for (Star &s : stars) box(s.px, s.py, s.size, s.size, ST77XX_BLACK);
 }
 
+// ---- Ảnh từ PC: nhận tới đâu vẽ tới đó, ESP không đủ RAM để giữ cả ảnh ----
+void enterImage() {}
+void updateImage() {}
+void leaveImage() { tft.fillScreen(ST77XX_BLACK); }
+
 // ---- Chuyển cảnh ----
-void (*const ENTER[])() = {enterFace, enterText, enterPong, enterSnake, enterStars};
-void (*const UPDATE[])() = {updateFace, updateText, updatePong, updateSnake, updateStars};
-void (*const LEAVE[])() = {leaveFace, leaveText, leavePong, leaveSnake, leaveStars};
+void (*const ENTER[])() = {enterFace, enterText, enterPong, enterSnake, enterStars, enterImage};
+void (*const UPDATE[])() = {updateFace, updateText, updatePong, updateSnake, updateStars, updateImage};
+void (*const LEAVE[])() = {leaveFace, leaveText, leavePong, leaveSnake, leaveStars, leaveImage};
 
 // Đang ở cảnh đó rồi thì giữ nguyên, để game chơi tiếp qua nhiều kịch bản
 void setScene(Scene next, const char *newText = nullptr) {
@@ -261,6 +266,22 @@ void setScene(Scene next, const char *newText = nullptr) {
   if (newText) strlcpy(text, newText, sizeof(text));
   scene = next;
   ENTER[scene]();
+}
+
+// Mỗi gói: 2 byte số hàng đầu (thấp trước) rồi các hàng trọn vẹn, RGB565 thấp trước. Hàng 0 = ảnh mới
+void drawImagePart(const uint8_t *data, unsigned int length) {
+  alignas(4) static uint16_t pixels[SCREEN_W * 2];  // SPI đọc từng 4 byte, lệch là ESP sập
+  const unsigned int bytes = length - 2, rows = bytes / (SCREEN_W * 2);
+  if (length < 2 || !rows || bytes % (SCREEN_W * 2) || bytes > sizeof(pixels)) return;
+  const unsigned int y = data[0] | data[1] << 8;
+  if (y + rows > SCREEN_H) return;
+  if (y == 0) setScene(IMAGE);
+  if (scene != IMAGE) return;  // đã chuyển cảnh khác giữa chừng
+  memcpy(pixels, data + 2, bytes);
+  tft.startWrite();
+  tft.setAddrWindow(0, y, SCREEN_W, rows);
+  tft.writePixels(pixels, bytes / 2);
+  tft.endWrite();
 }
 
 void updateScene() { UPDATE[scene](); }
@@ -353,6 +374,10 @@ void keepDisplayAlive(bool moving) {
   if (millis() - wokeAt >= 1000) {
     wokeAt = millis();
     wakeDisplay();
+  }
+  if (scene == IMAGE) {  // không giữ ảnh nên không vẽ lại được
+    lastScene = scene;
+    return;
   }
   if (moving || scene != lastScene) urgentRows = SCREEN_H;
   lastScene = scene;

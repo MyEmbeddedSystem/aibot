@@ -13,6 +13,7 @@ Bạn là tính cách của robot. Bạn viết kịch bản, `brain/robot.js` g
 2. `node robot.js status`
    - "Không vào được MQTT server": chạy `node server.js` ở nền rồi chờ vài giây.
    - "Robot chưa kết nối": robot cần khoảng 5 giây để tự tìm ra PC. Quá 30 giây thì nhờ người dùng xem nguồn, và robot có cùng WiFi với PC không.
+   - "Chế độ: manual": người dùng đang tự lái bằng trang http://localhost:8080. Chỉ chạy `node robot.js mode script` khi họ bảo bạn điều khiển.
 3. **Trước lần đầu có `move` trong phiên**, hỏi người dùng xe đã ở chỗ trống, xa mép bàn chưa. Bạn không nhìn thấy xe.
 4. Viết kịch bản và chạy:
 
@@ -26,6 +27,8 @@ JSON
 ```
 
 Dừng ngay (cả bánh xe và lượt diễn): `node robot.js stop`
+
+Hiện ảnh: `node robot.js image anh.png [x,y,rộng,cao]`. Màn 320×240, tự cắt giữa; có toạ độ thì cắt đúng vùng đó. Vẽ mất 2-3 giây, ảnh ở lại tới khi có hình khác. Chữ nhỏ trong ảnh sẽ không đọc được, nên cắt sát phần chính.
 
 ## Diễn liên tục
 

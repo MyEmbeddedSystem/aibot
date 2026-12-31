@@ -15,11 +15,22 @@ unsigned long driveStartedAt = 0;
 unsigned long driveMs = 0;  // 0 = đang dừng
 int leftPower = 0, rightPower = 0;  // mức cao nhất của lượt chạy
 
+// Người dùng tự lái: PC phải gửi lại lệnh liên tục, im quá STEER_TIMEOUT_MS thì tự dừng
+const unsigned long STEER_TIMEOUT_MS = 400, STEER_TICK_MS = 10;
+const int STEER_STEP = 4;  // % thay đổi mỗi tick
+bool steering = false;
+int steerTarget[2] = {0, 0}, steerNow[2] = {0, 0};
+unsigned long steerAt = 0, steerTickAt = 0;
+
+bool motorsOn() { return driveMs || steering; }
+
 void stopMotors() {
   digitalWrite(MOTOR_STBY_PIN, LOW);
   for (uint8_t p : {LEFT_PINS[0], LEFT_PINS[1], RIGHT_PINS[0], RIGHT_PINS[1]}) digitalWrite(p, LOW);
   driveMs = 0;
   leftPower = rightPower = 0;
+  steering = false;
+  steerTarget[0] = steerTarget[1] = steerNow[0] = steerNow[1] = 0;
 }
 
 // Gọi sau tft.init(): SPI.begin() chiếm IO12 làm MISO
@@ -57,7 +68,40 @@ void drive(int left, int right, unsigned long ms) {
   digitalWrite(MOTOR_STBY_PIN, HIGH);  // updateMotors() tăng dần từ nửa lực
 }
 
+// Lái liên tục, -100..100 % mỗi bánh; 0 0 = dừng êm
+void steer(int left, int right) {
+  if (driveMs) stopMotors();
+  steerTarget[0] = toPower(left, LEFT_MIN);
+  steerTarget[1] = toPower(right, RIGHT_MIN);
+  steerAt = millis();
+  if (steering || (!steerTarget[0] && !steerTarget[1])) return;
+  steering = true;
+  digitalWrite(MOTOR_STBY_PIN, HIGH);
+}
+
+// Tiến dần tới mức cần. Dưới nửa lực bánh không quay, chỉ kêu rít, nên nhảy qua đoạn đó
+int slew(int value, int target) {
+  if (value == target) return value;
+  if (value && (target == 0 || (value > 0) != (target > 0))) {  // giảm về 0 trước khi đảo chiều
+    const int next = value > 0 ? value - STEER_STEP : value + STEER_STEP;
+    return abs(next) < 25 ? 0 : next;
+  }
+  if (abs(value) < abs(target) / 2) return target / 2;
+  return value < target ? min(value + STEER_STEP, target) : max(value - STEER_STEP, target);
+}
+
+void updateSteering() {
+  if (millis() - steerAt > STEER_TIMEOUT_MS) steerTarget[0] = steerTarget[1] = 0;
+  if (millis() - steerTickAt < STEER_TICK_MS) return;
+  steerTickAt = millis();
+  for (int i = 0; i < 2; i++) steerNow[i] = slew(steerNow[i], steerTarget[i]);
+  setMotor(LEFT_PINS, steerNow[0]);
+  setMotor(RIGHT_PINS, steerNow[1]);
+  if (!steerNow[0] && !steerNow[1] && !steerTarget[0] && !steerTarget[1]) stopMotors();
+}
+
 void updateMotors() {
+  if (steering) return updateSteering();
   if (!driveMs) return;
   const unsigned long elapsed = millis() - driveStartedAt;
   if (elapsed >= driveMs) return stopMotors();

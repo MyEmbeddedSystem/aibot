@@ -1,5 +1,5 @@
 // Cử động quanh một chỗ. Mỗi kiểu hoặc quay ngược lại đúng đường vừa đi, hoặc chỉ xoay tại chỗ,
-// nên xe không chạy xa dần dù PC gửi gì. PC chỉ chọn được tên kiểu và độ lớn 1-3.
+// nên xe không chạy xa dần. Lái tự do chỉ có ở chế độ tự lái (steer() trong motors.h). PC chỉ chọn được tên kiểu và độ lớn 1-3.
 #pragma once
 #include "motors.h"
 
@@ -38,7 +38,7 @@ const Move *move = nullptr;
 int beat = 0;
 unsigned long beatMs = 0, restSince = 0;
 
-bool moving() { return move || driveMs; }
+bool moving() { return move || motorsOn(); }
 
 void stopMoves() {
   move = nullptr;
@@ -57,7 +57,6 @@ void startMove(const char *name, int amount) {
 }
 
 void updateMoves() {
-  updateMotors();
   if (!move || driveMs) {
     if (driveMs) restSince = millis();
     return;

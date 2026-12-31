@@ -109,12 +109,13 @@ void loop() {
 #ifdef MOTOR_TEST
   updateMotors();
   server.handleClient();
-  keepDisplayAlive(driveMs);
+  keepDisplayAlive(motorsOn());
 #else
   updateLink();
+  updateVideo(brokerIp);
   updateScript();
   keepDisplayAlive(moving());
 #endif
-  if (!driveMs) updateScene();  // bánh đang quay thì giữ nguyên hình
+  if (!motorsOn()) updateScene();  // bánh đang quay thì giữ nguyên hình
   delay(1);
 }

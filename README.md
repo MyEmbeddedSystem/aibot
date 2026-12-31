@@ -121,6 +121,7 @@ GND của tất cả nối chung về **P−** của BMS. Cầu chì 3A sẽ l�
 - [x] Chọn linh kiện, bố trí khung, sơ đồ dây
 - [x] Khung firmware: Wi-Fi, OTA
 - [x] Màn hình: mắt nhiều cảm xúc, chữ, Pong, Snake, sao bay
+- [x] Trang web: lái WASD, gửi ảnh, chiếu video từ máy tính
 - [x] Điều khiển bằng Claude qua MQTT: [`docs/MQTT.md`](docs/MQTT.md)
 - [ ] Động cơ: tiến, lùi, quay, tự dừng khi mất lệnh
 - [ ] PC gửi AI response xuống màn hình
@@ -134,7 +135,7 @@ GND của tất cả nối chung về **P−** của BMS. Cầu chì 3A sẽ l�
 | [`docs/SPEC.md`](docs/SPEC.md) | Yêu cầu chi tiết, giao thức PC ↔ ESP, các mốc, câu hỏi mở |
 | [`docs/WIRING.md`](docs/WIRING.md) | Nối dây từng chân, thứ tự bật nguồn lần đầu, an toàn |
 | [`docs/MQTT.md`](docs/MQTT.md) | MQTT server, lệnh điều khiển, giao thức kịch bản |
-| [`brain/`](brain/) | MQTT server và lệnh điều khiển trên PC (Node.js) |
+| [`brain/`](brain/) | MQTT server, trang lái WASD và lệnh điều khiển trên PC (Node.js) |
 | [`firmware/`](firmware/) | Code ESP-12S (PlatformIO). Nạp qua Wi-Fi: `pio run -e ota -t upload`, sửa IP ở `platformio.ini` |
 
 `ai_rover_sim.py` và `front_steer_sim.py` là mô phỏng MuJoCo của thiết kế trước (N20 + servo), chưa cập nhật theo thiết kế này.

@@ -22,6 +22,7 @@ struct Script {
   Step steps[STEP_MAX];
 } script, waiting;
 
+bool manual = false;  // người dùng đang tự lái: kịch bản chỉ đổi được hình, không được đụng bánh xe
 int stepIndex = 0;
 unsigned long stepAt = 0, idleSince = 0;
 void (*onScriptDone)(long id) = nullptr;
@@ -35,7 +36,7 @@ bool parseScript(const uint8_t *json, size_t length, Script &out) {
     if (out.count == STEP_MAX) break;
     Step &s = out.steps[out.count++];
     s.scene = -1;
-    for (int i = 0; i < SCENE_COUNT; i++)
+    for (int i = 0; i < IMAGE; i++)
       if (!strcmp(o["screen"] | "", SCENE_NAMES[i])) s.scene = i;
     s.face = findFace(o["face"] | "");
     s.blinks = constrain(o["blink"] | 0, 0, 3);
@@ -55,7 +56,7 @@ bool parseScript(const uint8_t *json, size_t length, Script &out) {
 void beginStep() {
   const Step &s = script.steps[stepIndex];
   stepAt = millis();
-  startMove(s.move, s.amount);
+  if (!manual) startMove(s.move, s.amount);
   if (s.face >= 0) setFace(s.face);
   if (s.scene >= 0) setScene((Scene)s.scene, s.scene == TEXT ? s.text : nullptr);
   if (s.wink) blink(1, true);
@@ -71,7 +72,14 @@ void stopScript() {
   idleSince = millis();
 }
 
+void setManual(bool on) {
+  if (on == manual) return;
+  stopScript();
+  manual = on;
+}
+
 void updateScript() {
+  updateMotors();
   if (driveMs || !sceneBusy()) updateMoves();
   if (script.count) {
     if (millis() - stepAt < script.steps[stepIndex].ms || moving()) return;
@@ -85,7 +93,7 @@ void updateScript() {
     waiting.count = 0;
     stepIndex = 0;
     beginStep();
-  } else if (millis() - idleSince > IDLE_MS && (scene != EYES || faceId != 0)) {
+  } else if (millis() - idleSince > IDLE_MS && scene != IMAGE && (scene != EYES || faceId != 0)) {
     setFace(0);  // PC im lặng: về mắt bình thường, tự chớp
     setScene(EYES);
   }
