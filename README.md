@@ -5,7 +5,7 @@ Robot mini để bàn khung LEGO Technic, có màn hình trợ lý AI và tự c
 - **ESP-12S** trên xe: màn hình, động cơ, cảm biến, nạp code và debug qua Wi-Fi.
 - **PC / laptop**: lấy AI response từ `agy cli` hoặc Codex, tính điều hướng, gửi lệnh xuống xe.
 
-> **Trạng thái:** màn hình đã chạy trên mạch thật (mắt robot chớp, nạp code qua Wi-Fi). Tiếp theo: **động cơ**.
+> **Trạng thái:** màn hình đã chạy trên mạch thật (mắt, chữ, Pong, Snake), hai motor đã quay, điều khiển qua MQTT. Tiếp theo: **chỉnh cử động khi xe chạy trên bàn**.
 
 ![Robot nhìn chéo từ phía trước](docs/images/robot-iso.png)
 
@@ -51,7 +51,7 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/), 105 part, 
 
 ## Nối dây
 
-> Phần màn hình đã chạy trên mạch thật, phần động cơ **chưa test**. Đọc [`docs/WIRING.md`](docs/WIRING.md) trước khi cấp điện: có thứ tự bật nguồn và phần an toàn.
+> Phần màn hình đã chạy trên mạch thật, hai motor đã quay nhưng chưa cân tốc độ. Đọc [`docs/WIRING.md`](docs/WIRING.md) trước khi cấp điện: có thứ tự bật nguồn và phần an toàn.
 
 ![Sơ đồ nối dây màu](docs/images/wiring.svg)
 
@@ -120,7 +120,8 @@ GND của tất cả nối chung về **P−** của BMS. Cầu chì 3A sẽ l�
 
 - [x] Chọn linh kiện, bố trí khung, sơ đồ dây
 - [x] Khung firmware: Wi-Fi, OTA
-- [ ] Màn hình: mắt robot (xong), chữ, trạng thái
+- [x] Màn hình: mắt nhiều cảm xúc, chữ, Pong, Snake, sao bay
+- [x] Điều khiển bằng Claude qua MQTT: [`docs/MQTT.md`](docs/MQTT.md)
 - [ ] Động cơ: tiến, lùi, quay, tự dừng khi mất lệnh
 - [ ] PC gửi AI response xuống màn hình
 - [ ] Cảm biến khoảng cách và góc quay
@@ -132,6 +133,8 @@ GND của tất cả nối chung về **P−** của BMS. Cầu chì 3A sẽ l�
 |---|---|
 | [`docs/SPEC.md`](docs/SPEC.md) | Yêu cầu chi tiết, giao thức PC ↔ ESP, các mốc, câu hỏi mở |
 | [`docs/WIRING.md`](docs/WIRING.md) | Nối dây từng chân, thứ tự bật nguồn lần đầu, an toàn |
+| [`docs/MQTT.md`](docs/MQTT.md) | MQTT server, lệnh điều khiển, giao thức kịch bản |
+| [`brain/`](brain/) | MQTT server và lệnh điều khiển trên PC (Node.js) |
 | [`firmware/`](firmware/) | Code ESP-12S (PlatformIO). Nạp qua Wi-Fi: `pio run -e ota -t upload`, sửa IP ở `platformio.ini` |
 
 `ai_rover_sim.py` và `front_steer_sim.py` là mô phỏng MuJoCo của thiết kế trước (N20 + servo), chưa cập nhật theo thiết kế này.

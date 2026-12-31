@@ -136,7 +136,7 @@ Dựng trên [Technic Studio 3D](https://technic-studio-3d.web.app/). Bản gố
 
 ### 3.3 Giao thức
 
-**[Chốt]** HTTP / WebSocket / MQTT, payload gọn. **[Đề xuất]** một kết nối WebSocket, JSON, ESP là client và PC là server (hai chiều, không cần broker).
+**[Đã làm]** MQTT, PC là server: [MQTT.md](MQTT.md). Bảng dưới là đề xuất ban đầu theo WebSocket, chưa làm.
 
 | Hướng | Ví dụ |
 |---|---|

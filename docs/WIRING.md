@@ -1,6 +1,6 @@
 # Hướng dẫn nối dây — giai đoạn màn hình + động cơ
 
-> **Màn hình: đã chạy trên mạch thật** (2026-12-29). **Động cơ: chưa test.** Lý do chọn chân và phần chưa chốt: [SPEC.md](SPEC.md).
+> **Màn hình: đã chạy trên mạch thật** (2026-12-29). **Động cơ: đã quay trên mạch thật** (2026-12-31), chưa cân tốc độ hai bánh. Lý do chọn chân và phần chưa chốt: [SPEC.md](SPEC.md).
 > Giai đoạn này chưa gắn cảm biến, chưa có cầu chì và trở 10 kΩ.
 
 ## 1. Sơ đồ tổng thể
@@ -136,7 +136,7 @@ Dòng `float IO0=1` ở trang chính **không** chứng tỏ IO0 đã nối tớ
 | AO1 / AO2 | 2 dây motor trái |
 | BO1 / BO2 | 2 dây motor phải |
 
-IO15 phải ở mức thấp lúc boot. Đầu vào của TB6612 có trở kéo xuống nên dự kiến không cản boot, nhưng **chưa test**: làm đúng bước 5 của mục 5.
+IO15 phải ở mức thấp lúc boot. Đầu vào của TB6612 có trở kéo xuống nên không cản boot (đã thử trên mạch thật).
 
 Bánh quay ngược chiều mong muốn → đảo 2 dây của motor đó.
 
